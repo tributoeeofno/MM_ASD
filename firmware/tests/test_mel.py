@@ -102,6 +102,11 @@ def main():
         ndiff = int((wc.view(np.uint32) != w32.view(np.uint32)).sum())
         filt_checks.append(check("W1 C table (dense) == librosa float32 filterbank", "0 entries differ",
                                  f"{ndiff} differ", ndiff == 0))
+        # informative, added after the first run: W1 failed only on the sign of a zero
+        diffs = [(int(m), int(k), float(w32[m, k])) for m, k in np.argwhere(wc.view(np.uint32) != w32.view(np.uint32))]
+        filt_checks.append(check("W1' (informative) C table == librosa float32 by value (-0.0 == +0.0)",
+                                 "0 entries differ", f"{int((wc != w32).sum())} differ; bit differences at "
+                                 f"(filter, bin, librosa value) {diffs[:4]}", (wc == w32).all()) | {"informative": True})
         same_nz = bool(((w32 != 0) == (w64 != 0)).all())
         rel = np.abs(w32.astype(np.float64) - w64)[w64 != 0] / w64[w64 != 0]
         filt_checks.append(check("W2 librosa float32 vs float64 filterbank", f"same non-zeros, rel. diff <= 2^-24 ({M.TOL_W2:.2e})",
@@ -127,6 +132,7 @@ def main():
                 checks.append(M.silence_check(mel, logm))
             if case is not None:
                 checks += M.physics(case, mel)
+                checks += M.tone_exact(case, mel)
             # R1: the training recipe of FEATURE_SPEC.md
             r_mel, r_log = M.librosa_recipe(pcm)
             n = min(len(r_mel), len(ref_mel))
@@ -145,7 +151,7 @@ def main():
                                         "bit-identical" if same else "differs", same))
             checks.append(check("scale 2^-30 after the sum == before (float32, sequential)", "bit-identical",
                                 "bit-identical" if scale_order_equal(power32) else "differs", scale_order_equal(power32)))
-            ok = st["pass"] and e2e["pass"] and all(c["pass"] for c in checks)
+            ok = st["pass"] and e2e["pass"] and all(c["pass"] for c in checks if not c.get("informative"))
             results.append({"case": label, "samples": int(len(pcm)), "stage": st, "e2e": e2e, "checks": checks,
                             "log_mel_range": [float(logm.min()), float(logm.max())],
                             "mel_max": float(mel.max()), "overall_pass": ok})
@@ -157,7 +163,7 @@ def main():
                   f"e2e norm {e2e['mel_norm_err']:.2e} band rel {e2e['mel_band_rel_err']:.2e} log {e2e['log_abs_err']:.2e} | "
                   f"ln range [{logm.min():.4g}, {logm.max():.4g}]")
             for c in checks:
-                if not c["pass"] or c["check"].startswith(("P", "1000", "500", "3000", "two", "noise", "peak", "silence")):
+                if not c["pass"] or c["check"].startswith(("P'", "1000", "500", "3000", "two", "noise", "peak", "silence")):
                     print(f"     {'ok ' if c['pass'] else 'BAD'} {c['check']}: expected {c['expected']}, got {c['measured']}")
 
         # ---- B1: beta ----
@@ -180,9 +186,9 @@ def main():
         for c in beta_checks:
             print(f"   {'ok ' if c['pass'] else 'BAD'} {c['check']}: {c['measured']}")
 
-    all_ok = all(c["pass"] for c in filt_checks + beta_checks) and all(r["overall_pass"] for r in results)
+    all_ok = all(c["pass"] for c in filt_checks + beta_checks if not c.get("informative")) and all(r["overall_pass"] for r in results)
     print(f"\nMel layer 1: {sum(r['overall_pass'] for r in results)} of {len(results)} signals pass, "
-          f"filterbank {'ok' if all(c['pass'] for c in filt_checks) else 'FAIL'}, "
+          f"filterbank {'ok' if all(c['pass'] for c in filt_checks if not c.get('informative')) else 'FAIL'}, "
           f"beta {'ok' if all(c['pass'] for c in beta_checks) else 'FAIL'} -> {'PASS' if all_ok else 'FAIL'}")
     if args.out:
         args.out.mkdir(parents=True, exist_ok=True)

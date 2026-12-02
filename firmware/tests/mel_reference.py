@@ -153,6 +153,29 @@ def _tone_band(bin_):
     return m, resp
 
 
+def tone_exact(case, mel):
+    """Informative check added after the first host run (does not count for pass/fail).
+    The P check above uses the idealised Hann neighbours P[k+-1] = P[k]/4. For the symmetric Hann
+    (np.hanning, N-1 in the denominator) they are 0.28% larger (-6.008 dB, see the STFT physics checks)
+    and bins +-2 are not exactly zero. Here the expected S uses the exact spectrum of the window
+    (float64 DFT of the windowed tone, all bins) with the same +-0.1% tolerance."""
+    tones = {2: [(64, 12000.0)], 6: [(64, 32767.0)], 4: [(32, 8000.0), (192, 6000.0)]}.get(case, [])
+    mel = np.asarray(mel, np.float64)
+    out = []
+    n = np.arange(R.N)
+    x = sum(a * np.sin(2 * np.pi * b * n / R.N) for b, a in tones)   # every frame starts at the same phase
+    p = np.abs(np.fft.rfft(x * R.WINDOW)) ** 2 * SCALE
+    for bin_, amp in tones:
+        m, _ = _tone_band(bin_)
+        expected = float(w64()[m] @ p)
+        got = float(np.median(mel[:, m]))
+        dev = got / expected - 1
+        out.append({"check": f"P' {bin_ * R.BIN_HZ:g} Hz tone, exact symmetric-Hann spectrum: S of band {m}",
+                    "expected": f"{expected:.6g} (+-0.1%)", "measured": f"{got:.6g} ({100 * dev:+.5f}%)",
+                    "pass": bool(abs(dev) <= 1e-3), "informative": True})
+    return out
+
+
 def physics(case, mel, frames_slice=slice(None)):
     """Closed-form checks on the mel power S (frames, 128) for the test signals of stft_reference."""
     mel = np.asarray(mel, np.float64)[frames_slice]

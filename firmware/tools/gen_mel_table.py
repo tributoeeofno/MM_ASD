@@ -104,7 +104,9 @@ def main():
     w, version = filterbank()
     text = render(w, version)
     if args.check:
-        same = OUT.exists() and OUT.read_text() == text
+        same = OUT.exists() and OUT.read_text().replace("
+", "
+") == text
         print(f"{OUT.name}: {'up to date' if same else 'STALE (re-run without --check)'}")
         return 0 if same else 1
     OUT.write_text(text, newline="\n")

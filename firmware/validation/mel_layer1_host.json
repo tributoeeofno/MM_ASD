@@ -1,0 +1,737 @@
+{
+ "meta": {
+  "compiler": "gcc.EXE (Rev7, Built by MSYS2 project) 16.2.0",
+  "numpy": "2.5.4",
+  "librosa": "1.0.0",
+  "python": "3.13.15",
+  "beta": 1.0
+ },
+ "filterbank_checks": [
+  {
+   "check": "W1 C table (dense) == librosa float32 filterbank",
+   "expected": "0 entries differ",
+   "measured": "1 differ",
+   "pass": false
+  },
+  {
+   "check": "W1' (informative) C table == librosa float32 by value (-0.0 == +0.0)",
+   "expected": "0 entries differ",
+   "measured": "0 differ; bit differences at (filter, bin, librosa value) [(0, 0, -0.0)]",
+   "pass": true,
+   "informative": true
+  },
+  {
+   "check": "W2 librosa float32 vs float64 filterbank",
+   "expected": "same non-zeros, rel. diff <= 2^-24 (5.96e-08)",
+   "measured": "same non-zeros: True, max rel. diff 9.30e-08",
+   "pass": false
+  },
+  {
+   "check": "table size",
+   "expected": "info",
+   "measured": "1009 weights (4036 B) + 3 x 128 uint16 (768 B)",
+   "pass": true
+  }
+ ],
+ "beta_checks": [
+  {
+   "check": "B1 beta = 0.5: M1, L1, Z1",
+   "expected": "pass",
+   "measured": "rel 2.5e-07, log 1.8e-07",
+   "pass": true
+  },
+  {
+   "check": "B1 beta = 0.5: silence gives ln(beta) exactly",
+   "expected": "0 and -0.693147",
+   "measured": "max S 0, log in [-0.693147, -0.693147]",
+   "pass": true
+  },
+  {
+   "check": "B1 beta = 0.001: M1, L1, Z1",
+   "expected": "pass",
+   "measured": "rel 2.5e-07, log 2.8e-07",
+   "pass": true
+  },
+  {
+   "check": "B1 beta = 0.001: silence gives ln(beta) exactly",
+   "expected": "0 and -6.90776",
+   "measured": "max S 0, log in [-6.90776, -6.90776]",
+   "pass": true
+  },
+  {
+   "check": "B1 beta = 0 rejected by MEL_Init",
+   "expected": "rejected",
+   "measured": "rejected",
+   "pass": true
+  },
+  {
+   "check": "B1 beta = -1 rejected by MEL_Init",
+   "expected": "rejected",
+   "measured": "rejected",
+   "pass": true
+  },
+  {
+   "check": "B1 beta = nan rejected by MEL_Init",
+   "expected": "rejected",
+   "measured": "rejected",
+   "pass": true
+  }
+ ],
+ "results": [
+  {
+   "case": "0: silence",
+   "samples": 16896,
+   "stage": {
+    "frames": 32,
+    "mel_rel_err": 0.0,
+    "mel_zero_bands_exact": true,
+    "log_abs_err": 0.0,
+    "finite": true,
+    "log_min": 0.0,
+    "pass": true
+   },
+   "e2e": {
+    "frames": 32,
+    "mel_norm_err": 0.0,
+    "mel_band_rel_err": 0.0,
+    "bands_checked": 0,
+    "log_abs_err": 0.0,
+    "finite": true,
+    "log_min": 0.0,
+    "silent_frames": 32,
+    "pass": true
+   },
+   "checks": [
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "silence: S = 0 and ln(S + beta) = ln(beta) exactly",
+     "expected": "0 and 0",
+     "measured": "max S 0, log in [0, 0]",
+     "pass": true
+    },
+    {
+     "check": "R1 librosa recipe (FEATURE_SPEC) vs reference",
+     "expected": "32 frames, band rel. err <= 1e-5, |ln| err <= 1e-5",
+     "measured": "32 frames, 0.0e+00, 0.0e+00",
+     "pass": true
+    },
+    {
+     "check": "scale 2^-30 after the sum == before (float32, sequential)",
+     "expected": "bit-identical",
+     "measured": "bit-identical",
+     "pass": true
+    }
+   ],
+   "log_mel_range": [
+    0.0,
+    0.0
+   ],
+   "mel_max": 0.0,
+   "overall_pass": true
+  },
+  {
+   "case": "2: sine 1000 Hz (bin 64), A=12000",
+   "samples": 16896,
+   "stage": {
+    "frames": 32,
+    "mel_rel_err": 1.9656179659874566e-07,
+    "mel_zero_bands_exact": true,
+    "log_abs_err": 1.8308430060898218e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "pass": true
+   },
+   "e2e": {
+    "frames": 32,
+    "mel_norm_err": 4.534954625264409e-08,
+    "mel_band_rel_err": 9.039066052891071e-08,
+    "bands_checked": 96,
+    "log_abs_err": 1.3284303790328522e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "silent_frames": 0,
+    "pass": true
+   },
+   "checks": [
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "1000 Hz tone: S of mel band 42 (largest weight at bin 64)",
+     "expected": "(A(N-1)/4)^2 / 32768^2 * (w[64] + (w[63] + w[65])/4) = 340.278 (+-0.1%)",
+     "measured": "340.467 (+0.0554%)",
+     "pass": true
+    },
+    {
+     "check": "peak mel band in every frame",
+     "expected": "42",
+     "measured": "[42]",
+     "pass": true
+    },
+    {
+     "check": "P' 1000 Hz tone, exact symmetric-Hann spectrum: S of band 42",
+     "expected": "340.463 (+-0.1%)",
+     "measured": "340.467 (+0.00114%)",
+     "pass": true,
+     "informative": true
+    },
+    {
+     "check": "R1 librosa recipe (FEATURE_SPEC) vs reference",
+     "expected": "32 frames, band rel. err <= 1e-5, |ln| err <= 1e-5",
+     "measured": "32 frames, 5.4e-08, 5.2e-08",
+     "pass": true
+    },
+    {
+     "check": "scale 2^-30 after the sum == before (float32, sequential)",
+     "expected": "bit-identical",
+     "measured": "bit-identical",
+     "pass": true
+    }
+   ],
+   "log_mel_range": [
+    0.0,
+    5.833250045776367
+   ],
+   "mel_max": 340.4666442871094,
+   "overall_pass": true
+  },
+  {
+   "case": "4: two tones 500 Hz A=8000 + 3000 Hz A=6000",
+   "samples": 16896,
+   "stage": {
+    "frames": 32,
+    "mel_rel_err": 2.90789670952317e-07,
+    "mel_zero_bands_exact": true,
+    "log_abs_err": 1.4491047028997173e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "pass": true
+   },
+   "e2e": {
+    "frames": 32,
+    "mel_norm_err": 1.0129249067357889e-07,
+    "mel_band_rel_err": 1.1979349183789547e-07,
+    "bands_checked": 192,
+    "log_abs_err": 1.487376239950322e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "silent_frames": 0,
+    "pass": true
+   },
+   "checks": [
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "500 Hz tone: S of mel band 20 (largest weight at bin 32)",
+     "expected": "(A(N-1)/4)^2 / 32768^2 * (w[32] + (w[31] + w[33])/4) = 132.632 (+-0.1%)",
+     "measured": "132.723 (+0.0685%)",
+     "pass": true
+    },
+    {
+     "check": "3000 Hz tone: S of mel band 87 (largest weight at bin 192)",
+     "expected": "(A(N-1)/4)^2 / 32768^2 * (w[192] + (w[191] + w[193])/4) = 31.0309 (+-0.1%)",
+     "measured": "31.0629 (+0.1034%)",
+     "pass": false
+    },
+    {
+     "check": "two largest mel peaks",
+     "expected": "[20, 87]",
+     "measured": "[20, 87]",
+     "pass": true
+    },
+    {
+     "check": "P' 500 Hz tone, exact symmetric-Hann spectrum: S of band 20",
+     "expected": "132.719 (+-0.1%)",
+     "measured": "132.723 (+0.00261%)",
+     "pass": true,
+     "informative": true
+    },
+    {
+     "check": "P' 3000 Hz tone, exact symmetric-Hann spectrum: S of band 87",
+     "expected": "31.0612 (+-0.1%)",
+     "measured": "31.0629 (+0.00568%)",
+     "pass": true,
+     "informative": true
+    },
+    {
+     "check": "R1 librosa recipe (FEATURE_SPEC) vs reference",
+     "expected": "32 frames, band rel. err <= 1e-5, |ln| err <= 1e-5",
+     "measured": "32 frames, 5.6e-08, 5.4e-08",
+     "pass": true
+    },
+    {
+     "check": "scale 2^-30 after the sum == before (float32, sequential)",
+     "expected": "bit-identical",
+     "measured": "bit-identical",
+     "pass": true
+    }
+   ],
+   "log_mel_range": [
+    0.0,
+    4.8957695960998535
+   ],
+   "mel_max": 132.72286987304688,
+   "overall_pass": false
+  },
+  {
+   "case": "5: white noise, uniform +-8000",
+   "samples": 16896,
+   "stage": {
+    "frames": 32,
+    "mel_rel_err": 2.481802572083084e-07,
+    "mel_zero_bands_exact": true,
+    "log_abs_err": 1.3332307735591797e-07,
+    "finite": true,
+    "log_min": 0.012035606428980827,
+    "pass": true
+   },
+   "e2e": {
+    "frames": 32,
+    "mel_norm_err": 3.2760656350382963e-07,
+    "mel_band_rel_err": 1.5311254383694093e-06,
+    "bands_checked": 4096,
+    "log_abs_err": 2.7163157734211296e-07,
+    "finite": true,
+    "log_min": 0.012035606428980827,
+    "silent_frames": 0,
+    "pass": true
+   },
+   "checks": [
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "noise: mean S per band / (var(x) * sum(win^2) * sum_k W[m,k]), mean over bands",
+     "expected": "1 (+-5%)",
+     "measured": "1.0181",
+     "pass": true
+    },
+    {
+     "check": "R1 librosa recipe (FEATURE_SPEC) vs reference",
+     "expected": "32 frames, band rel. err <= 1e-5, |ln| err <= 1e-5",
+     "measured": "32 frames, 8.3e-08, 4.2e-08",
+     "pass": true
+    },
+    {
+     "check": "C1 push size 1 gives identical output to 512",
+     "expected": "bit-identical",
+     "measured": "bit-identical",
+     "pass": true
+    },
+    {
+     "check": "C1 push size 7 gives identical output to 512",
+     "expected": "bit-identical",
+     "measured": "bit-identical",
+     "pass": true
+    },
+    {
+     "check": "C1 push size 16 gives identical output to 512",
+     "expected": "bit-identical",
+     "measured": "bit-identical",
+     "pass": true
+    },
+    {
+     "check": "scale 2^-30 after the sum == before (float32, sequential)",
+     "expected": "bit-identical",
+     "measured": "bit-identical",
+     "pass": true
+    }
+   ],
+   "log_mel_range": [
+    0.012035606428980827,
+    1.3748923540115356
+   ],
+   "mel_max": 2.954651117324829,
+   "overall_pass": true
+  },
+  {
+   "case": "6: full-scale sine 1000 Hz, A=32767",
+   "samples": 16896,
+   "stage": {
+    "frames": 32,
+    "mel_rel_err": 1.6992744619535816e-07,
+    "mel_zero_bands_exact": true,
+    "log_abs_err": 2.5084248100881723e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "pass": true
+   },
+   "e2e": {
+    "frames": 32,
+    "mel_norm_err": 1.067601294134472e-07,
+    "mel_band_rel_err": 1.3659123698356877e-07,
+    "bands_checked": 96,
+    "log_abs_err": 3.233095249299822e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "silent_frames": 0,
+    "pass": true
+   },
+   "checks": [
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "1000 Hz tone: S of mel band 42 (largest weight at bin 64)",
+     "expected": "(A(N-1)/4)^2 / 32768^2 * (w[64] + (w[63] + w[65])/4) = 2537.14 (+-0.1%)",
+     "measured": "2538.54 (+0.0550%)",
+     "pass": true
+    },
+    {
+     "check": "peak mel band in every frame",
+     "expected": "42",
+     "measured": "[42]",
+     "pass": true
+    },
+    {
+     "check": "P' 1000 Hz tone, exact symmetric-Hann spectrum: S of band 42",
+     "expected": "2538.52 (+-0.1%)",
+     "measured": "2538.54 (+0.00071%)",
+     "pass": true,
+     "informative": true
+    },
+    {
+     "check": "R1 librosa recipe (FEATURE_SPEC) vs reference",
+     "expected": "32 frames, band rel. err <= 1e-5, |ln| err <= 1e-5",
+     "measured": "32 frames, 5.4e-08, 5.4e-08",
+     "pass": true
+    },
+    {
+     "check": "scale 2^-30 after the sum == before (float32, sequential)",
+     "expected": "bit-identical",
+     "measured": "bit-identical",
+     "pass": true
+    }
+   ],
+   "log_mel_range": [
+    0.0,
+    7.839737415313721
+   ],
+   "mel_max": 2538.53759765625,
+   "overall_pass": true
+  },
+  {
+   "case": "1: DC 8000",
+   "samples": 16896,
+   "stage": {
+    "frames": 32,
+    "mel_rel_err": 1.784615801982541e-07,
+    "mel_zero_bands_exact": true,
+    "log_abs_err": 1.0994204924230644e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "pass": true
+   },
+   "e2e": {
+    "frames": 32,
+    "mel_norm_err": 1.2558787197483076e-08,
+    "mel_band_rel_err": 1.2558787197483076e-08,
+    "bands_checked": 32,
+    "log_abs_err": 9.739161654920281e-08,
+    "finite": true,
+    "log_min": 0.0,
+    "silent_frames": 0,
+    "pass": true
+   },
+   "checks": [
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "R1 librosa recipe (FEATURE_SPEC) vs reference",
+     "expected": "32 frames, band rel. err <= 1e-5, |ln| err <= 1e-5",
+     "measured": "32 frames, 2.2e-08, 2.2e-08",
+     "pass": true
+    },
+    {
+     "check": "scale 2^-30 after the sum == before (float32, sequential)",
+     "expected": "bit-identical",
+     "measured": "bit-identical",
+     "pass": true
+    }
+   ],
+   "log_mel_range": [
+    0.0,
+    4.725090980529785
+   ],
+   "mel_max": 111.7407455444336,
+   "overall_pass": true
+  },
+  {
+   "case": "3: sine 1007.8125 Hz (bin 64.5), A=12000",
+   "samples": 16896,
+   "stage": {
+    "frames": 32,
+    "mel_rel_err": 1.7692744707193765e-07,
+    "mel_zero_bands_exact": true,
+    "log_abs_err": 2.648157355622516e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "pass": true
+   },
+   "e2e": {
+    "frames": 32,
+    "mel_norm_err": 9.882928688643766e-08,
+    "mel_band_rel_err": 1.91837946438821e-05,
+    "bands_checked": 320,
+    "log_abs_err": 5.176541364448894e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "silent_frames": 0,
+    "pass": true
+   },
+   "checks": [
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "R1 librosa recipe (FEATURE_SPEC) vs reference",
+     "expected": "32 frames, band rel. err <= 1e-5, |ln| err <= 1e-5",
+     "measured": "32 frames, 5.0e-08, 4.6e-08",
+     "pass": true
+    },
+    {
+     "check": "scale 2^-30 after the sum == before (float32, sequential)",
+     "expected": "bit-identical",
+     "measured": "bit-identical",
+     "pass": true
+    }
+   ],
+   "log_mel_range": [
+    0.0,
+    5.880411624908447
+   ],
+   "mel_max": 356.95660400390625,
+   "overall_pass": true
+  },
+  {
+   "case": "7: linear chirp 100 Hz -> 7900 Hz, A=10000",
+   "samples": 16896,
+   "stage": {
+    "frames": 32,
+    "mel_rel_err": 2.442154657493645e-07,
+    "mel_zero_bands_exact": true,
+    "log_abs_err": 2.0938236833245583e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "pass": true
+   },
+   "e2e": {
+    "frames": 32,
+    "mel_norm_err": 2.4105101379283674e-07,
+    "mel_band_rel_err": 4.9943396772059855e-05,
+    "bands_checked": 373,
+    "log_abs_err": 6.309311542107565e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "silent_frames": 0,
+    "pass": true
+   },
+   "checks": [
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "R1 librosa recipe (FEATURE_SPEC) vs reference",
+     "expected": "32 frames, band rel. err <= 1e-5, |ln| err <= 1e-5",
+     "measured": "32 frames, 6.9e-08, 6.2e-08",
+     "pass": true
+    },
+    {
+     "check": "C1 push size 1 gives identical output to 512",
+     "expected": "bit-identical",
+     "measured": "bit-identical",
+     "pass": true
+    },
+    {
+     "check": "C1 push size 7 gives identical output to 512",
+     "expected": "bit-identical",
+     "measured": "bit-identical",
+     "pass": true
+    },
+    {
+     "check": "C1 push size 16 gives identical output to 512",
+     "expected": "bit-identical",
+     "measured": "bit-identical",
+     "pass": true
+    },
+    {
+     "check": "scale 2^-30 after the sum == before (float32, sequential)",
+     "expected": "bit-identical",
+     "measured": "bit-identical",
+     "pass": true
+    }
+   ],
+   "log_mel_range": [
+    0.0,
+    4.030296802520752
+   ],
+   "mel_max": 55.277618408203125,
+   "overall_pass": true
+  },
+  {
+   "case": "mic capture pcm_20261202_192305 (ch0)",
+   "samples": 16000,
+   "stage": {
+    "frames": 30,
+    "mel_rel_err": 2.4923161412130517e-07,
+    "mel_zero_bands_exact": true,
+    "log_abs_err": 8.567386822200262e-08,
+    "finite": true,
+    "log_min": 3.933898824470816e-06,
+    "pass": true
+   },
+   "e2e": {
+    "frames": 30,
+    "mel_norm_err": 3.144989924619753e-07,
+    "mel_band_rel_err": 8.880823795950021e-06,
+    "bands_checked": 3840,
+    "log_abs_err": 1.6771981625751664e-07,
+    "finite": true,
+    "log_min": 3.933898824470816e-06,
+    "silent_frames": 0,
+    "pass": true
+   },
+   "checks": [
+    {
+     "check": "frames produced",
+     "expected": "30",
+     "measured": "30",
+     "pass": true
+    },
+    {
+     "check": "R1 librosa recipe (FEATURE_SPEC) vs reference",
+     "expected": "30 frames, band rel. err <= 1e-5, |ln| err <= 1e-5",
+     "measured": "30 frames, 8.4e-08, 1.1e-08",
+     "pass": true
+    },
+    {
+     "check": "C1 push size 1 gives identical output to 512",
+     "expected": "bit-identical",
+     "measured": "bit-identical",
+     "pass": true
+    },
+    {
+     "check": "C1 push size 7 gives identical output to 512",
+     "expected": "bit-identical",
+     "measured": "bit-identical",
+     "pass": true
+    },
+    {
+     "check": "C1 push size 16 gives identical output to 512",
+     "expected": "bit-identical",
+     "measured": "bit-identical",
+     "pass": true
+    },
+    {
+     "check": "scale 2^-30 after the sum == before (float32, sequential)",
+     "expected": "bit-identical",
+     "measured": "bit-identical",
+     "pass": true
+    }
+   ],
+   "log_mel_range": [
+    3.933898824470816e-06,
+    1.6805778741836548
+   ],
+   "mel_max": 4.36865758895874,
+   "overall_pass": true
+  },
+  {
+   "case": "mic capture pcm_20261202_193603 (ch0)",
+   "samples": 16000,
+   "stage": {
+    "frames": 30,
+    "mel_rel_err": 2.4655096880436267e-07,
+    "mel_zero_bands_exact": true,
+    "log_abs_err": 1.6561536408943311e-07,
+    "finite": true,
+    "log_min": 4.172316494077677e-06,
+    "pass": true
+   },
+   "e2e": {
+    "frames": 30,
+    "mel_norm_err": 4.077811771338763e-07,
+    "mel_band_rel_err": 1.1812492419410616e-05,
+    "bands_checked": 3835,
+    "log_abs_err": 3.3296923129810807e-07,
+    "finite": true,
+    "log_min": 4.172316494077677e-06,
+    "silent_frames": 0,
+    "pass": true
+   },
+   "checks": [
+    {
+     "check": "frames produced",
+     "expected": "30",
+     "measured": "30",
+     "pass": true
+    },
+    {
+     "check": "R1 librosa recipe (FEATURE_SPEC) vs reference",
+     "expected": "30 frames, band rel. err <= 1e-5, |ln| err <= 1e-5",
+     "measured": "30 frames, 8.5e-08, 3.4e-08",
+     "pass": true
+    },
+    {
+     "check": "C1 push size 1 gives identical output to 512",
+     "expected": "bit-identical",
+     "measured": "bit-identical",
+     "pass": true
+    },
+    {
+     "check": "C1 push size 7 gives identical output to 512",
+     "expected": "bit-identical",
+     "measured": "bit-identical",
+     "pass": true
+    },
+    {
+     "check": "C1 push size 16 gives identical output to 512",
+     "expected": "bit-identical",
+     "measured": "bit-identical",
+     "pass": true
+    },
+    {
+     "check": "scale 2^-30 after the sum == before (float32, sequential)",
+     "expected": "bit-identical",
+     "measured": "bit-identical",
+     "pass": true
+    }
+   ],
+   "log_mel_range": [
+    4.172316494077677e-06,
+    3.15954852104187
+   ],
+   "mel_max": 22.559959411621094,
+   "overall_pass": true
+  }
+ ],
+ "overall_pass": false
+}
