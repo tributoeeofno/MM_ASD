@@ -1,7 +1,7 @@
 # STM32H747I-DISCO Microphone + STFT Handoff
 
-**Project root:** C:\Users\T14s Gen 2\Documents\STM32_Projects\Microphone_STFT_Integration  
-**Handoff prepared:** 2026-12-02  
+**Project root:** firmware\ in the MM_ASD repository (C:\Users\T14s Gen 2\Documents\Projects\FYP\MM_ASD\firmware). This is the only working copy. The original folder C:\Users\T14s Gen 2\Documents\STM32_Projects\Microphone_STFT_Integration is a read-only archive.  
+**Handoff prepared:** 2026-12-02 (updated 2026-12-02 after the first on-board run)  
 **Firmware baseline:** STM32CubeH7 FW package V1.13.0, BSP STM32H747I-DISCO\Examples\BSP
 
 ## 1. Hardware and toolchain
@@ -114,16 +114,18 @@ The first generated Make link attempt in the copied tree returned the generic Er
 
 The actual CubeIDE .cproject linker setting still points to the project-root linker script. The relative Make path is correct when the generated Makefile runs from its Debug directory. If CubeIDE regenerates the Makefiles and the failure returns, compare the emitted -T argument and current working directory first.
 
-### Debug launch path needing cleanup
+### Debug launch log path (resolved)
 
-The copied STM32CubeIDE\CM7\BSP_CM7.launch multi-core launch configuration references both CM7 and CM4 ELF files, but its ST-Link GDB server log path still points into the original STM32Cube firmware repository. Before using this launch config on another machine (or while preserving the original repo), change that log path to a location under this integration project. Do not save debug logs into the firmware repository.
+BSP_CM7.launch and BSP_CM4.launch used to set an ST-Link GDB server log path inside the original STM32Cube firmware repository. In the MM_ASD copy, both `log_file` values are now empty (logging was disabled anyway). If you turn on GDB server logging, choose a path under the ignored Debug\ folder. Do not save debug logs into the STM32Cube firmware repository.
 
 ### Hardware-specific facts and unresolved checks
 
 - BDMA memory reachability and CM7 D-cache coherency are the main hardware constraints evidenced by the source.
-- No separate hardware defect/fix has been recorded in this integration work. No physical-board test was run here.
+- No separate hardware defect/fix has been recorded in this integration work.
+- On 2026-12-02 both cores were flashed to the board and run. The LCD starts, and the AudioRecord demo plays the digital microphones back to the headphones. This confirms the PDM/SAI4/BDMA capture, D3 buffer placement, cache maintenance and SAI1 playback on hardware.
 - PCM signedness and channel ordering remain unverified. Inspect real converted samples or capture them to a host file before STFT wiring.
-- The last software verification was compilation/linking, not microphone acoustic capture or headphone playback on the board.
+- The CM7 ELF contains a loadable `.RAM_D3` segment at 0x38000000 (RAM, not flash). For STM32_Programmer_CLI, flash a .hex made with `objcopy -R .RAM_D3` (see section 9).
+- Factory option bytes were confirmed on this board: BCM7=1, BCM4=1, BOOT_CM7_ADD0=0x08000000, BOOT_CM4_ADD0=0x08100000, RDP level 0.
 
 ### Approaches not used / not successful
 
@@ -136,17 +138,17 @@ The copied STM32CubeIDE\CM7\BSP_CM7.launch multi-core launch configuration refer
 ### Working / verified
 
 - Complete BSP example and required firmware dependency directories are copied into the new project.
-- CM7 and CM4 compile and link with the normal generated Make build after clean.
+- CM7 and CM4 compile and link with the normal generated Make build after clean (0 warnings).
 - STFT source compiles as part of CM7; the STFT code is not called by the application.
-- Build logs are in each project's Debug\phase1_rebuild.log.
+- Both cores flashed with STM32_Programmer_CLI and verified. The board runs: the LCD starts, and microphone → headphone playback works (2026-12-02).
+- The launch configurations' GDB log path is cleared.
 
 ### Not yet verified or implemented
 
-- No physical board run was performed during this work; recording and playback behavior in the copied project must be confirmed on the board.
-- Python/NumPy/C-host STFT tests remain unrun.
+- Python/NumPy/C-host STFT tests remain unrun (tests\test_stft.py paths are now fixed for this layout).
 - Microphone-to-STFT PCM handoff, channel selection, ownership/queueing, and real-time budget are not implemented.
 - PCM signedness and channel order need confirmation.
-- Copied CM7 launch configuration's GDB log path needs to be made local to this project.
+- No UART/printf logging yet. The ST-LINK virtual COM port (USART1, PA9/PA10) shows up on the host, e.g. as COM3.
 
 ## 9. Build, flash, and debug
 
@@ -154,22 +156,15 @@ The copied STM32CubeIDE\CM7\BSP_CM7.launch multi-core launch configuration refer
 
 1. Import/open the CM7 and CM4 projects from Projects\STM32H747I-DISCO\Examples\BSP\STM32CubeIDE\CM7 and CM4 (retain their locations relative to the new project root).
 2. Build BSP_CM7 and BSP_CM4. The generated outputs are CM7\Debug\BSP_CM7.elf and CM4\Debug\BSP_CM4.elf.
-3. For on-board execution, connect ST-LINK over SWD, build both cores, and use the CM7 multi-core launch configuration. Check/fix its stale GDB log path first. The launch configuration is set up to download/load symbols for both core ELFs.
+3. For on-board execution, connect ST-LINK over SWD, build both cores, and use the CM7 multi-core launch configuration. The launch configuration is set up to download/load symbols for both core ELFs.
 4. For debugging, use CubeIDE Debug on BSP_CM7.launch; it stops at main and uses ST-LINK GDB Server. Confirm the project names in the launch's load list remain BSP_CM4 and BSP_CM7.
 
-### Command-line build (PowerShell, current install paths)
+### Command-line build and flash (PowerShell)
 
-The paths below match the machine used for the last verification; adjust the CubeIDE version/plugin directory on another workstation. Run from PowerShell:
+See firmware\README.md, section "Command-line build and flash", for the full verified steps. In short:
 
-    $ide = 'C:\Users\T14s Gen 2\Documents\STM32_Projects\Microphone_STFT_Integration\Projects\STM32H747I-DISCO\Examples\BSP\STM32CubeIDE'
-    $makeBin = 'C:\ST\STM32CubeIDE_2.2.0\STM32CubeIDE\plugins\com.st.stm32cube.ide.mcu.externaltools.make.win32_2.2.200.202604021615\tools\bin'
-    $gccBin = 'C:\ST\STM32CubeIDE_2.2.0\STM32CubeIDE\plugins\com.st.stm32cube.ide.mcu.externaltools.gnu-tools-for-stm32.14.3.rel1.win32_1.0.100.202602081740\tools\bin'
-    $env:Path = "$gccBin;$makeBin;$env:Path"
-    
-    & "$makeBin\make.exe" -C "$ide\CM7\Debug" clean
-    & "$makeBin\make.exe" -C "$ide\CM7\Debug" all
-    & "$makeBin\make.exe" -C "$ide\CM4\Debug" clean
-    & "$makeBin\make.exe" -C "$ide\CM4\Debug" all
+- CubeIDE must build each project once, so that it writes the Makefiles into CM7\Debug and CM4\Debug. Debug\ is gitignored, so a fresh clone has none.
+- After that, `make -C <core>\Debug all` with the CubeIDE-bundled make and arm-none-eabi-gcc on PATH, then `arm-none-eabi-objcopy -O ihex -R .RAM_D3`, then `STM32_Programmer_CLI -c port=SWD mode=UR -w BSP_CM4.hex -v -w BSP_CM7.hex -v -rst`.
 
 To run the host comparison when dependencies are installed:
 
@@ -178,7 +173,7 @@ To run the host comparison when dependencies are installed:
 
 The Python test script invokes a host C compiler itself; install/use gcc or clang on PATH as well. These are host tests, separate from the STM32 cross build.
 
-A generic STM32CubeProgrammer CLI download can be done with STM32_Programmer_CLI -c port=SWD -w <path-to-ELF> -v -rst. Program both CM7 and CM4 ELF files using the dual-core launch or the board's established dual-core flashing procedure; do not assume programming CM7 alone starts the CM4 image. The programmer CLI was not used or validated in this integration session.
+Always program both cores: CM7 to bank 1 (0x08000000) and CM4 to bank 2 (0x08100000). Do not assume that programming CM7 alone starts the CM4 image. The STM32_Programmer_CLI procedure in README.md was validated on the board on 2026-12-02.
 
 ## 10. Useful source locations
 

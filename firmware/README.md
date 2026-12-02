@@ -34,10 +34,41 @@ firmware/
 
 ## Building in STM32CubeIDE
 
-1. Open STM32CubeIDE 2.2.0 with any workspace folder (keep it outside the repo).
+1. Open STM32CubeIDE 2.2.0 with a **dedicated** workspace folder outside the repo (for example `C:\Users\<you>\STM32CubeIDE\workspace_mm_asd`). Eclipse refuses to import a project whose name already exists in the workspace. If you have ever imported ST's own `BSP` example, that workspace already contains `BSP_CM7`/`BSP_CM4`.
 2. **File → Import → General → Existing Projects into Workspace**. Choose `firmware\Projects\STM32H747I-DISCO\Examples\BSP\STM32CubeIDE` as the root directory and select both **BSP_CM7** and **BSP_CM4**. Leave *Copy projects into workspace* **unchecked**.
 3. Build both projects (Debug configuration). The outputs are `STM32CubeIDE\CM7\Debug\BSP_CM7.elf` and `STM32CubeIDE\CM4\Debug\BSP_CM4.elf`. `Debug/` is ignored by Git.
 4. To run it on the board, connect the ST-LINK USB port and use the multi-core launch configuration `BSP_CM7.launch`. It downloads both the CM4 and CM7 images.
+
+## Command-line build and flash
+
+This needs no CubeIDE GUI, but **CubeIDE must have built both projects once** (steps 1–3 above). That build writes the Makefiles into each `Debug\` folder, and `Debug\` is not in Git. Run the build again in CubeIDE whenever you add or remove source files, so the Makefiles stay current.
+
+The tools come bundled with CubeIDE. Adjust the plugin folder names if your CubeIDE version differs. Run this in PowerShell from the repository root:
+
+```powershell
+$plug = 'C:\ST\STM32CubeIDE_2.2.0\STM32CubeIDE\plugins'
+$env:Path = "$plug\com.st.stm32cube.ide.mcu.externaltools.gnu-tools-for-stm32.14.3.rel1.win32_1.0.100.202602081740\tools\bin;" +
+            "$plug\com.st.stm32cube.ide.mcu.externaltools.make.win32_2.2.200.202604021615\tools\bin;$env:Path"
+$prog = "$plug\com.st.stm32cube.ide.mcu.externaltools.cubeprogrammer.win32_2.2.500.202603051304\tools\bin\STM32_Programmer_CLI.exe"
+$ide  = (Resolve-Path 'firmware\Projects\STM32H747I-DISCO\Examples\BSP\STM32CubeIDE').Path
+
+# 1. Build both cores
+make -C "$ide\CM7\Debug" all
+make -C "$ide\CM4\Debug" all
+
+# 2. Convert to .hex. -R .RAM_D3 drops the RAM-only DMA buffer section at 0x38000000,
+#    which the programmer cannot write to flash.
+arm-none-eabi-objcopy -O ihex -R .RAM_D3 "$ide\CM7\Debug\BSP_CM7.elf" "$ide\CM7\Debug\BSP_CM7.hex"
+arm-none-eabi-objcopy -O ihex -R .RAM_D3 "$ide\CM4\Debug\BSP_CM4.elf" "$ide\CM4\Debug\BSP_CM4.hex"
+
+# 3. Check the connection (should report Device ID 0x450), then flash both cores, verify and reset
+& $prog -c port=SWD mode=UR
+& $prog -c port=SWD mode=UR -w "$ide\CM4\Debug\BSP_CM4.hex" -v -w "$ide\CM7\Debug\BSP_CM7.hex" -v -rst
+```
+
+Always flash **both** cores: CM7 goes to bank 1 (0x08000000) and CM4 to bank 2 (0x08100000). Both cores boot with the board's factory option bytes (BCM7 = BCM4 = 1). Check them with `& $prog -c port=SWD -ob displ`.
+
+After a reset, the LCD shows the BSP demo screen. Press **Wakeup** to start the audio record demo, and listen on headphones.
 
 ## Host STFT tests
 
@@ -52,7 +83,8 @@ python tests\test_stft.py
 ## Current status
 
 - Both cores (BSP_CM7 and BSP_CM4) compile and link without warnings.
-- Not yet run on the board. Recording and playback still need confirming on hardware.
+- **Runs on the board** (verified 2026-12-02). Both cores were flashed with STM32_Programmer_CLI, the LCD starts, and microphone → headphone playback works in the AudioRecord demo.
+- No serial logging yet. The ST-LINK virtual COM port (USART1) is the planned output.
 - The microphone → STFT handoff is **not implemented**. `stft.c` is compiled into CM7, but nothing calls it yet. The FFT must run from the main loop, not inside the 1 ms DMA callback.
 - The PCM sample signedness and channel order coming out of the PDM filter have **not been verified**.
 - The host STFT tests have not been run yet.
