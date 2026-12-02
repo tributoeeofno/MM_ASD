@@ -505,6 +505,9 @@ def main():
       "effects (not measured): per-bin error of low-level bins closer to SciPy's float32 FFT, which is up to 3× lower "
       "now, and a shorter STFT call (no trigonometric calls per frame). Costs 4 KB of RAM or flash. Not done in this "
       "validation, so that `stft.c` stays the version that was tested; if made, re-run layers 1, 2 and 5.\n")
+    sys.path.insert(0, str(HERE))
+    import mel_report
+    w(mel_report.section())
     w("## Reproduce\n")
     w("```powershell\n.venv\\Scripts\\python firmware\\tests\\test_stft.py --out firmware\\validation   # layer 1\n"
       "powershell -File firmware\\tools\\fw.ps1 all -TestMode                               # test firmware\n"
