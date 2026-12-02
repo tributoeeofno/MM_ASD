@@ -17,14 +17,15 @@
   .\firmware\tools\fw.ps1 all          # build + flash
   .\firmware\tools\fw.ps1 monitor      # print the board's printf output; Ctrl+C to stop
   .\firmware\tools\fw.ps1 monitor -Port COM5
+  .\firmware\tools\fw.ps1 capture      # save one PCM dump from the board and analyse it
 #>
 param(
   [Parameter(Position = 0, Mandatory = $true)]
-  [ValidateSet('build', 'flash', 'all', 'monitor')]
+  [ValidateSet('build', 'flash', 'all', 'monitor', 'capture')]
   [string]$Action,
 
   [string]$Port = '',
-  [int]$Baud = 115200
+  [int]$Baud = 921600
 )
 
 $ErrorActionPreference = 'Stop'
@@ -107,9 +108,55 @@ function Invoke-Monitor {
   finally { $sp.Close() }
 }
 
+function Invoke-Capture {
+  if (-not $Port) { $Port = Find-StlinkPort }
+  $dir = Join-Path $PSScriptRoot '..\captures'
+  New-Item -ItemType Directory -Force $dir | Out-Null
+  $file = Join-Path (Resolve-Path $dir).Path ("pcm_{0:yyyyMMdd_HHmmss}.txt" -f (Get-Date))
+
+  $sp = New-Object System.IO.Ports.SerialPort $Port, $Baud, 'None', 8, 'One'
+  $sp.ReadTimeout = 500
+  $sp.NewLine = "`n"
+  $sp.Open()
+  $sp.DiscardInBuffer()   # drop log lines buffered while the port was closed
+  Write-Host "==> $Port @ $Baud. Asking the board for a capture (joystick SEL also works)." -ForegroundColor Cyan
+  Write-Host '    When "[pcm] capturing" appears, make a sound near ONE microphone for 1 s. Ctrl+C to give up.' -ForegroundColor Cyan
+  $lines = New-Object System.Collections.Generic.List[string]
+  $inDump = $false
+  $started = $false
+  # 'S' starts the demo if the board is at its start screen; then 'X' makes sure
+  # spectrum streaming is off and 'C' requests the capture (repeated until it starts).
+  $sp.Write('S')
+  $clock = [System.Diagnostics.Stopwatch]::StartNew()
+  $nextCmd = 1500
+  try {
+    while ($true) {
+      if (-not $started -and $clock.ElapsedMilliseconds -ge $nextCmd) {
+        $sp.Write('X'); Start-Sleep -Milliseconds 100; $sp.Write('C'); $nextCmd += 4000
+      }
+      try { $line = $sp.ReadLine().TrimEnd("`r") } catch [System.TimeoutException] { continue }
+      if ($line.StartsWith('[pcm] capturing')) { $started = $true }
+      if ($line.StartsWith('PCM_BEGIN')) {
+        $lines.Clear(); $inDump = $true
+        Write-Host '    receiving dump...' -ForegroundColor Cyan
+      }
+      if ($inDump) { $lines.Add($line) }
+      elseif ($line -match '^(\[|===|SYSCLK)') { Write-Host $line }   # log lines only, no binary
+      if ($inDump -and $line -eq 'PCM_END') { break }
+    }
+  }
+  finally { $sp.Close() }
+
+  Set-Content -Path $file -Value $lines -Encoding ascii
+  Write-Host "==> saved $file" -ForegroundColor Cyan
+  & python (Join-Path $PSScriptRoot 'pcm_check.py') $file
+  if ($LASTEXITCODE -ne 0) { throw "pcm_check.py failed (exit $LASTEXITCODE)" }
+}
+
 switch ($Action) {
   'build'   { Invoke-Build }
   'flash'   { Invoke-Flash }
   'all'     { Invoke-Build; Invoke-Flash }
   'monitor' { Invoke-Monitor }
+  'capture' { Invoke-Capture }
 }

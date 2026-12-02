@@ -74,7 +74,7 @@ For other board-level display, QSPI, SD, and camera signal mappings, consult the
 - CM7\Src\audio_record.c: initializes two-channel 16 kHz digital mic capture and audio output; starts PDM DMA; supplies BSP_AUDIO_IN_HalfTransfer_CallBack, BSP_AUDIO_IN_TransferComplete_CallBack, and error callback. It converts PDM to PCM through BSP_AUDIO_IN_PDMToPCM().
 - Drivers\BSP\STM32H747I-DISCO\stm32h747i_discovery_audio.c/.h: configures SAI, audio DMA, PDM filters, and BSP callbacks. PDM filter implementation is linked from the firmware package's prebuilt CM7 PDM library.
 - CM7\Src\stm32h7xx_it.c: interrupt dispatch to HAL/BSP handlers.
-- CM7\Src\stft.c and CM7\Inc\stft.h: portable radix-2, 1024-point floating-point STFT. It is compiled into CM7 but currently has no microphone call site.
+- CM7\Src\stft.c and CM7\Inc\stft.h: portable radix-2, 1024-point floating-point STFT. Called from the foreground loop in audio_record.c (Spectrum_Pump), fed from the PCM queue.
 - tests\test_stft.py: compares the C implementation against a NumPy reference; tests\stft_host.c is the host harness.
 - CM7\STFT_INTEGRATION.md: module/API notes and PCM facts for a later integration step.
 
@@ -86,7 +86,7 @@ CM4 has its own main.c, interrupt and MSP sources, linker script, startup code, 
 
 At 16 kHz, each PDM half/full callback covers 1 ms: 16 output sample frames per channel. The PDM input buffer is 256 halfwords, split into two 128-halfword regions. The callback converts each region and advances playbackPtr by 32 halfwords (16 frames × two channels) in the 4096-frame ring buffer RecPlayback.
 
-The BSP's PDM conversion loops over channels and calls the prebuilt PDM_Filter() with output pointers offset by channel index. The intended PCM interface is two-channel 16-bit data, but the PDM library header does not establish signedness or channel order. Verify those facts against real samples before passing data to STFT_PushInterleaved().
+The BSP's PDM conversion loops over channels and calls the prebuilt PDM_Filter() with output pointers offset by channel index. The intended PCM interface is two-channel 16-bit data. Measured on the board on 2026-12-02 (fw.ps1 capture, 1 s at 16 kHz): the PCM is **signed int16** (mean about 5, offset-binary reading 59x rougher), and **ch0 and ch1 are bit-identical** (16000 of 16000 frames). Both PDM byte lanes therefore carry the same bitstream, so in practice the input is mono. Use channel 0. Stereo or direction-of-arrival processing is not possible as configured. Whether the board has one microphone on PC1, or two that both drive the same clock edge, is unconfirmed: check UM2411 and the schematic.
 
 ## 5. STFT design and integration constraints
 
@@ -95,7 +95,7 @@ The BSP's PDM conversion loops over channels and calls the prebuilt PDM_Filter()
 - STFT_PushMono() accepts signed int16_t PCM. STFT_PushInterleaved() selects one channel from signed interleaved PCM frames. Each performs FFT work synchronously and can return true when a spectrum is ready.
 - Output arrays: magnitude and power for bins 0–512. The forward FFT is unnormalized; there is no one-sided doubling, division by N, Mel filterbank, log compression, or dynamic filter selection.
 - The handle contains frame, window and FFT work arrays plus magnitude/power arrays; allocate it in static/long-lived storage, not on a small stack.
-- Never call either push function from a DMA callback. The callback's acquisition deadline is 1 ms, and the STFT call runs the full FFT. A later integration should publish a stable PCM copy into a bounded producer/consumer handoff and perform STFT in foreground/task context. Queue design and microphone-to-STFT wiring are not implemented.
+- Never call either push function from a DMA callback. The callback's acquisition deadline is 1 ms, and the STFT call runs the full FFT. Implemented 2026-12-02 in audio_record.c: PcmBlock_Ready() (DMA callback context) copies channel 0 of each 1 ms block into PcmQueue, a 4096-sample single-producer/single-consumer ring with free-running head/tail indices and a __DMB() before publishing the head. If the queue is full the block is dropped and counted. The foreground loop's Spectrum_Pump() feeds contiguous chunks of at most 512 samples to STFT_PushMono(). On each spectrum it optionally sends a binary frame to the PC (Spectrum_Send) and keeps DWT cycle-count timing statistics, printed as [stft] lines every 64 frames. Measured at -O0: STFT 2.3 ms per frame, frame send 6.0 ms at 921600 baud, queue peak 144 of 4096, no dropped audio.
 
 ## 6. Design decisions and hardware considerations
 
@@ -123,7 +123,7 @@ BSP_CM7.launch and BSP_CM4.launch used to set an ST-Link GDB server log path ins
 - BDMA memory reachability and CM7 D-cache coherency are the main hardware constraints evidenced by the source.
 - No separate hardware defect/fix has been recorded in this integration work.
 - On 2026-12-02 both cores were flashed to the board and run. The LCD starts, and the AudioRecord demo plays the digital microphones back to the headphones. This confirms the PDM/SAI4/BDMA capture, D3 buffer placement, cache maintenance and SAI1 playback on hardware.
-- PCM signedness and channel ordering remain unverified. Inspect real converted samples or capture them to a host file before STFT wiring.
+- PCM format verified 2026-12-02: signed int16, and both channels identical (effectively mono; use ch0). The capture tool is fw.ps1 capture with tools\pcm_check.py; see README "PCM capture".
 - The CM7 ELF contains a loadable `.RAM_D3` segment at 0x38000000 (RAM, not flash). For STM32_Programmer_CLI, flash a .hex made with `objcopy -R .RAM_D3` (see section 9).
 - Factory option bytes were confirmed on this board: BCM7=1, BCM4=1, BOOT_CM7_ADD0=0x08000000, BOOT_CM4_ADD0=0x08100000, RDP level 0.
 
@@ -131,7 +131,7 @@ BSP_CM7.launch and BSP_CM4.launch used to set an ST-Link GDB server log path ins
 
 - The initial generated Make link did not complete; the Make link-script path was adjusted as above.
 - Python STFT tests were not run because Python was unavailable in the build environment. The test script also needs NumPy and a host C compiler (cc, gcc, or clang); availability of those packages has not been established.
-- No attempt was made to put FFT work into the DMA callback, alter the PDM acquisition path, change clock/DMA/linker-script contents, or implement a PCM queue.
+- No attempt was made to put FFT work into the DMA callback, alter the PDM acquisition path, or change clock/DMA/linker-script contents.
 
 ## 8. Current status
 
@@ -139,16 +139,16 @@ BSP_CM7.launch and BSP_CM4.launch used to set an ST-Link GDB server log path ins
 
 - Complete BSP example and required firmware dependency directories are copied into the new project.
 - CM7 and CM4 compile and link with the normal generated Make build after clean (0 warnings).
-- STFT source compiles as part of CM7; the STFT code is not called by the application.
+- Microphone -> STFT runs in real time on the board (2026-12-02): the PCM queue, foreground STFT and spectrum streaming to the PC (tools\spectro_view.py) work, with 31.2 frames/s received, 0 missing, 0 bad checksums and 0 ms of dropped audio.
 - Both cores flashed with STM32_Programmer_CLI and verified. The board runs: the LCD starts, and microphone → headphone playback works (2026-12-02).
 - The launch configurations' GDB log path is cleared.
 
 ### Not yet verified or implemented
 
 - Python/NumPy/C-host STFT tests remain unrun (tests\test_stft.py paths are now fixed for this layout).
-- Microphone-to-STFT PCM handoff, channel selection, ownership/queueing, and real-time budget are not implemented.
-- PCM signedness and channel order need confirmation.
-- printf logging to the ST-LINK virtual COM port is implemented: CM7 main.c, Log_Init(), USART1 PA9/PA10, 115200 8N1. It works on the board, and the host shows the port as "STLink Virtual COM Port (COM3)". Do not call printf from ISR/DMA callbacks, because it blocks.
+- STFT numerical correctness on the target has not been compared with a reference (the host test compares stft.c compiled for the PC). The spectrogram looks plausible (room noise, taps).
+- PCM format confirmed: signed int16, both channels identical (mono). The microphone count on the PDM line is not confirmed from documentation.
+- printf logging to the ST-LINK virtual COM port is implemented: CM7 main.c, Log_Init(), USART1 PA9/PA10, 921600 8N1 (LOG_BAUDRATE in main.h) with the 8-byte RX FIFO enabled. The PC sends single-byte commands, polled by Log_GetChar(): S (start the demo, or start streaming), X (stop streaming), C (PCM capture). Binary frames go out through Log_Write(). It works on the board, and the host shows the port as "STLink Virtual COM Port (COM3)". Do not call printf from ISR/DMA callbacks, because it blocks.
 
 ## 9. Build, flash, and debug
 
