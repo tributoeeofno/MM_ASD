@@ -50,8 +50,19 @@ def peak(db):
     return (k + delta) * BIN_HZ, float(b), float(b - np.median(db))
 
 
+def is_spectrum(item):
+    """A stream frame carrying the STFT magnitude: output mode 1 (since the Mel firmware) or the
+    older uint8 dB format. Returns the uint8 dB codes the older firmware streamed, or None."""
+    if item and item[0] == "pf" and item[2] == 1:
+        return B.quantize_db(item[3])
+    if item and item[0] == "sf":
+        return item[2]
+    return None
+
+
 def frames(board, seconds):
     """Collect stream frames for `seconds`; returns (times, dB array, missing count)."""
+    board.set_mode(1)                 # STFT magnitude; quantised here exactly as the old dB stream
     board.drain()
     board.send(b"S")
     got, times, last = [], [], None
@@ -59,13 +70,15 @@ def frames(board, seconds):
     t_end = time.time() + seconds
     while time.time() < t_end:
         item = board.get(0.1)
-        if item and item[0] == "sf":
+        codes = is_spectrum(item)
+        if codes is not None:
             if last is not None and item[1] > last + 1:
                 missing += item[1] - last - 1
             last = item[1]
-            got.append(to_db(item[2]))
+            got.append(to_db(codes))
             times.append(time.time())
     board.send(b"X")
+    board.set_mode(4)                 # back to the default (log-Mel)
     if not got:
         raise RuntimeError("no spectrum frames received")
     t = np.array(times)
@@ -84,6 +97,7 @@ def save(entry, raw_name, db, t):
 
 
 def cmd_live(board, args):
+    board.set_mode(1)
     board.drain()
     board.send(b"S")
     print("listening; Ctrl+C to stop")
@@ -91,8 +105,9 @@ def cmd_live(board, args):
     try:
         while True:
             item = board.get(0.2)
-            if item and item[0] == "sf" and time.time() - last_print > 0.25:
-                f, lvl, snr = peak(to_db(item[2]))
+            codes = is_spectrum(item)
+            if codes is not None and time.time() - last_print > 0.25:
+                f, lvl, snr = peak(to_db(codes))
                 mark = "" if snr >= SNR_DB else "   (no clear tone)"
                 print(f"frame {item[1]:6d}  peak {f:7.1f} Hz (bin {f / BIN_HZ:6.1f})  {lvl:6.1f} dBFS  "
                       f"{snr:5.1f} dB above median{mark}", flush=True)

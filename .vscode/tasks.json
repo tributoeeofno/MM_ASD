@@ -45,11 +45,20 @@
       "problemMatcher": []
     },
     {
-      "label": "Firmware: Live spectrogram (STFT)",
+      "label": "Firmware: Live viewer (all stages, keys 0-4)",
       "type": "process",
       "command": "${workspaceFolder}/.venv/Scripts/python.exe",
-      "args": ["${workspaceFolder}/firmware/tools/spectro_view.py"],
+      "args": ["${workspaceFolder}/firmware/tools/spectro_view.py", "--mode", "${input:outputMode}"],
       "presentation": { "reveal": "always", "focus": false },
+      "problemMatcher": []
+    },
+    {
+      "label": "Firmware: Capture stream to file (pick mode)",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}/firmware/tools/fw.ps1", "capture",
+               "-Mode", "${input:outputMode}", "-Seconds", "${input:captureSeconds}"],
+      "presentation": { "reveal": "always", "focus": true },
       "problemMatcher": []
     },
     {
@@ -59,6 +68,39 @@
       "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}/firmware/tools/fw.ps1", "capture"],
       "presentation": { "reveal": "always", "focus": true },
       "problemMatcher": []
+    },
+    {
+      "label": "Firmware: Build + Flash (validation test mode)",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}/firmware/tools/fw.ps1", "all", "-TestMode"],
+      "problemMatcher": {
+        "base": "$gcc",
+        "fileLocation": ["autoDetect", "${workspaceFolder}/firmware/Projects/STM32H747I-DISCO/Examples/BSP/STM32CubeIDE/CM7/Debug"]
+      }
+    },
+    {
+      "label": "Firmware: Mel host test (mel.c vs librosa)",
+      "type": "process",
+      "command": "${workspaceFolder}/.venv/Scripts/python.exe",
+      "args": ["${workspaceFolder}/firmware/tests/test_mel.py"],
+      "presentation": { "reveal": "always", "focus": true },
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    {
+      "id": "outputMode",
+      "type": "pickString",
+      "description": "Output mode (0 raw PCM, 1 STFT magnitude, 2 STFT power, 3 Mel power, 4 log-Mel)",
+      "options": ["4", "3", "2", "1", "0"],
+      "default": "4"
+    },
+    {
+      "id": "captureSeconds",
+      "type": "promptString",
+      "description": "Seconds to capture",
+      "default": "10"
     }
   ]
 }

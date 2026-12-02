@@ -18,6 +18,7 @@
   .\firmware\tools\fw.ps1 monitor      # print the board's printf output; Ctrl+C to stop
   .\firmware\tools\fw.ps1 monitor -Port COM5
   .\firmware\tools\fw.ps1 capture      # save one PCM dump from the board and analyse it
+  .\firmware\tools\fw.ps1 capture -Mode 4 -Seconds 10   # save 10 s of output mode 4 (log-Mel): NPY + CSV + JSON
   .\firmware\tools\fw.ps1 all -TestMode   # STFT validation firmware (STFT_TEST_MODE=1)
 #>
 param(
@@ -27,6 +28,12 @@ param(
 
   [string]$Port = '',
   [int]$Baud = 921600,
+
+  # capture: output mode to save (0 PCM, 1 |X|, 2 |X|^2, 3 Mel, 4 log-Mel) with tools\stream_capture.py.
+  # Without -Mode, capture takes the 1 s PCM hex dump analysed by pcm_check.py (as before).
+  [ValidateRange(-1, 4)]
+  [int]$Mode = -1,
+  [double]$Seconds = 5,
 
   # Build the STFT validation firmware: adds tools\stft_test_mode to the compiler's
   # include path (CPATH), which defines STFT_TEST_MODE 1 in audio_record.c.
@@ -136,7 +143,23 @@ function Invoke-Monitor {
   finally { $sp.Close() }
 }
 
+function Get-Python {
+  # The project venv if there is one, else python on PATH.
+  $venv = Join-Path $PSScriptRoot '..\..\.venv\Scripts\python.exe'
+  if (Test-Path $venv) { return (Resolve-Path $venv).Path }
+  return 'python'
+}
+
+function Invoke-StreamCapture {
+  $argv = @((Join-Path $PSScriptRoot 'stream_capture.py'), '--mode', $Mode, '--seconds', $Seconds, '--baud', $Baud)
+  if ($Port) { $argv += @('--port', $Port) }
+  Write-Host "==> Capturing output mode $Mode for $Seconds s" -ForegroundColor Cyan
+  & (Get-Python) @argv
+  if ($LASTEXITCODE -ne 0) { throw "stream_capture.py failed or frames were missing (exit $LASTEXITCODE)" }
+}
+
 function Invoke-Capture {
+  if ($Mode -ge 0) { Invoke-StreamCapture; return }
   if (-not $Port) { $Port = Find-StlinkPort }
   $dir = Join-Path $PSScriptRoot '..\captures'
   New-Item -ItemType Directory -Force $dir | Out-Null
@@ -177,7 +200,7 @@ function Invoke-Capture {
 
   Set-Content -Path $file -Value $lines -Encoding ascii
   Write-Host "==> saved $file" -ForegroundColor Cyan
-  & python (Join-Path $PSScriptRoot 'pcm_check.py') $file
+  & (Get-Python) (Join-Path $PSScriptRoot 'pcm_check.py') $file
   if ($LASTEXITCODE -ne 0) { throw "pcm_check.py failed (exit $LASTEXITCODE)" }
 }
 

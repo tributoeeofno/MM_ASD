@@ -38,11 +38,13 @@ def run(board, arg, stream=True, timeout=40.0):
     """Start one test run ('T' + arg) and collect its records and stream frames."""
     board.drain()
     if stream:
+        board.set_mode(1)       # STFT magnitude frames (quantised below as the old dB stream)
+        board.drain()
         board.send(b"S")
         time.sleep(0.2)
     board.send(b"T" + arg)
     started = done = False
-    sf, tv = {}, {}
+    sf, tv, sf_float = {}, {}, {}
     t_first_sf = t_last_sf = None
     t_end = time.time() + timeout
     while time.time() < t_end:
@@ -56,15 +58,22 @@ def run(board, arg, stream=True, timeout=40.0):
                 done = True
             elif item[1].startswith("[test] records sent"):
                 break
-        elif item[0] == "sf" and started and not done:
-            sf.setdefault(item[1], item[2])
+        elif item[0] in ("sf", "pf") and started and not done:
+            if item[0] == "pf":
+                if item[2] != 1:
+                    continue
+                sf_float.setdefault(item[1], item[3])
+                codes = B.quantize_db(item[3])
+            else:
+                codes = item[2]
+            sf.setdefault(item[1], codes)
             t_last_sf = time.time()
             t_first_sf = t_first_sf or t_last_sf
         elif item[0] == "tv":
             tv[item[1]] = (item[3], item[4])
     else:
         raise RuntimeError(f"run T{arg.decode()} did not finish within {timeout:.0f} s (started={started})")
-    rec = {"sf": sf, "sf_rate": (len(sf) - 1) / (t_last_sf - t_first_sf) if len(sf) > 1 else None}
+    rec = {"sf": sf, "sf_float": sf_float, "sf_rate": (len(sf) - 1) / (t_last_sf - t_first_sf) if len(sf) > 1 else None}
     for kind, (info, payload) in tv.items():
         if kind == "pcm":
             rec[kind] = np.frombuffer(payload, dtype="<i2").copy()
@@ -264,7 +273,10 @@ def main():
         for what in (["known", "mic", "timing"] if args.what == "all" else [args.what]):
             ok &= {"known": cmd_known, "mic": cmd_mic, "timing": cmd_timing}[what](board, args)
     finally:
-        board.close()
+        try:
+            board.set_mode(4)   # back to the default output mode (log-Mel)
+        finally:
+            board.close()
     return 0 if ok else 1
 
 
