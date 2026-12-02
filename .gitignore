@@ -20,7 +20,8 @@ dist/
 htmlcov/
 
 # Editors and operating systems
-.vscode/
+.vscode/*
+!.vscode/tasks.json
 .idea/
 .DS_Store
 Thumbs.db

@@ -1,0 +1,48 @@
+{
+  // STM32H747I-DISCO firmware tasks. Run them with Terminal > Run Task, or Ctrl+Shift+B for the default build.
+  // The logic lives in firmware/tools/fw.ps1; see firmware/README.md.
+  "version": "2.0.0",
+  "options": {
+    "cwd": "${workspaceFolder}"
+  },
+  "tasks": [
+    {
+      "label": "Firmware: Build",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}/firmware/tools/fw.ps1", "build"],
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": {
+        "base": "$gcc",
+        "fileLocation": ["autoDetect", "${workspaceFolder}/firmware/Projects/STM32H747I-DISCO/Examples/BSP/STM32CubeIDE/CM7/Debug"]
+      }
+    },
+    {
+      "label": "Firmware: Flash",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}/firmware/tools/fw.ps1", "flash"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Firmware: Build + Flash",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}/firmware/tools/fw.ps1", "all"],
+      "group": "build",
+      "problemMatcher": {
+        "base": "$gcc",
+        "fileLocation": ["autoDetect", "${workspaceFolder}/firmware/Projects/STM32H747I-DISCO/Examples/BSP/STM32CubeIDE/CM7/Debug"]
+      }
+    },
+    {
+      "label": "Firmware: Serial monitor (ST-LINK COM)",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}/firmware/tools/fw.ps1", "monitor"],
+      "isBackground": true,
+      "presentation": { "panel": "dedicated", "reveal": "always", "focus": false },
+      "problemMatcher": []
+    }
+  ]
+}
