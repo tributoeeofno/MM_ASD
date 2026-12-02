@@ -17,10 +17,11 @@
   .\firmware\tools\fw.ps1 all          # build + flash
   .\firmware\tools\fw.ps1 monitor      # print the board's printf output; Ctrl+C to stop
   .\firmware\tools\fw.ps1 monitor -Port COM5
+  .\firmware\tools\fw.ps1 capture      # save one PCM dump from the board and analyse it
 #>
 param(
   [Parameter(Position = 0, Mandatory = $true)]
-  [ValidateSet('build', 'flash', 'all', 'monitor')]
+  [ValidateSet('build', 'flash', 'all', 'monitor', 'capture')]
   [string]$Action,
 
   [string]$Port = '',
@@ -107,9 +108,43 @@ function Invoke-Monitor {
   finally { $sp.Close() }
 }
 
+function Invoke-Capture {
+  if (-not $Port) { $Port = Find-StlinkPort }
+  $dir = Join-Path $PSScriptRoot '..\captures'
+  New-Item -ItemType Directory -Force $dir | Out-Null
+  $file = Join-Path (Resolve-Path $dir).Path ("pcm_{0:yyyyMMdd_HHmmss}.txt" -f (Get-Date))
+
+  $sp = New-Object System.IO.Ports.SerialPort $Port, $Baud, 'None', 8, 'One'
+  $sp.ReadTimeout = 500
+  $sp.NewLine = "`n"
+  $sp.Open()
+  Write-Host "==> $Port @ $Baud. Press joystick SEL on the board (or RESET, then the Wakeup button)," -ForegroundColor Cyan
+  Write-Host '    then make a sound near ONE microphone for the next second. Ctrl+C to give up.' -ForegroundColor Cyan
+  $lines = New-Object System.Collections.Generic.List[string]
+  $inDump = $false
+  try {
+    while ($true) {
+      try { $line = $sp.ReadLine().TrimEnd("`r") } catch [System.TimeoutException] { continue }
+      if ($line.StartsWith('PCM_BEGIN')) {
+        $lines.Clear(); $inDump = $true
+        Write-Host '    receiving dump (about 12 s)...' -ForegroundColor Cyan
+      }
+      if ($inDump) { $lines.Add($line) } else { Write-Host $line }
+      if ($inDump -and $line -eq 'PCM_END') { break }
+    }
+  }
+  finally { $sp.Close() }
+
+  Set-Content -Path $file -Value $lines -Encoding ascii
+  Write-Host "==> saved $file" -ForegroundColor Cyan
+  & python (Join-Path $PSScriptRoot 'pcm_check.py') $file
+  if ($LASTEXITCODE -ne 0) { throw "pcm_check.py failed (exit $LASTEXITCODE)" }
+}
+
 switch ($Action) {
   'build'   { Invoke-Build }
   'flash'   { Invoke-Flash }
   'all'     { Invoke-Build; Invoke-Flash }
   'monitor' { Invoke-Monitor }
+  'capture' { Invoke-Capture }
 }

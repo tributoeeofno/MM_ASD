@@ -43,6 +43,14 @@
       "isBackground": true,
       "presentation": { "panel": "dedicated", "reveal": "always", "focus": false },
       "problemMatcher": []
+    },
+    {
+      "label": "Firmware: Capture PCM (1 s) and analyse",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}/firmware/tools/fw.ps1", "capture"],
+      "presentation": { "reveal": "always", "focus": true },
+      "problemMatcher": []
     }
   ]
 }

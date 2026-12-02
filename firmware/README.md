@@ -49,11 +49,12 @@ If you open the **repository root** in VS Code, these tasks are available under 
 | Firmware: Flash | Programs CM4 + CM7 over ST-LINK, verifies and resets |
 | Firmware: Build + Flash | Both, in that order |
 | Firmware: Serial monitor (ST-LINK COM) | Shows the board's `printf` output (finds the ST-LINK COM port automatically, 115200 8N1) |
+| Firmware: Capture PCM (1 s) and analyse | Saves one microphone capture from the board and checks its sample format (see "PCM capture") |
 
 The tasks call `firmware/tools/fw.ps1`, which you can also run directly:
 
 ```powershell
-.\firmware\tools\fw.ps1 build      # or: flash | all | monitor [-Port COM3]
+.\firmware\tools\fw.ps1 build      # or: flash | all | monitor | capture [-Port COM3]
 ```
 
 The script finds the newest STM32CubeIDE under `C:\ST`. To use a different install, set `$env:STM32CUBEIDE_DIR` to the folder that contains `plugins`. If PowerShell refuses to run the script, use `powershell -ExecutionPolicy Bypass -File .\firmware\tools\fw.ps1 build`. Only one program can have the COM port open at a time, so stop the serial monitor before you use another terminal program on that port.
@@ -61,6 +62,20 @@ The script finds the newest STM32CubeIDE under `C:\ST`. To use a different insta
 ## Serial log output
 
 The CM7 firmware sends `printf` output over USART1 (PA9/PA10), which is wired to the ST-LINK virtual COM port. Windows lists it as "STLink Virtual COM Port (COMx)". Settings: 115200 baud, 8N1, no flow control. At reset the board prints a banner with the build time and clock speeds, followed by `[main] ...` status lines. `printf` blocks while it sends, so never call it from an interrupt or audio DMA callback.
+
+## PCM capture
+
+This tool checks the format of the microphone PCM before the STFT is wired in. When the AudioRecord demo starts, it waits 1 s and records 1 s of stereo PCM (16 kHz, 16-bit). The DMA callbacks only copy each 1 ms block into a buffer. The firmware then prints per-channel statistics and dumps the raw words as hex between `PCM_BEGIN` and `PCM_END`. The dump takes about 12 s at 115200 baud, and headphone playback keeps running meanwhile. Press joystick **SEL** to record again.
+
+1. Stop the serial monitor, because only one program can have the COM port open.
+2. Run *Firmware: Capture PCM (1 s) and analyse*, or `.\firmware\tools\fw.ps1 capture`.
+3. Press joystick SEL on the board, or press RESET and then the Wakeup button. Then tap or scratch near **one** microphone for the next second.
+
+The script saves the dump to `firmware/captures/pcm_<time>.txt`, which Git ignores. It then runs `tools/pcm_check.py`, which needs only Python's standard library. The report shows:
+
+- **Signedness:** int16 or offset-binary. The correct reading is the smooth one; the wrong one wraps at every zero crossing.
+- **Channels:** each channel's level, whether the two channels are copies, the correlation and delay between them, and which channel was louder (so which PDM byte lane carries the microphone you tapped).
+- **WAV:** a `.wav` file next to the capture, so you can listen to it.
 
 ## Command-line build and flash
 

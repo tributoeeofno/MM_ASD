@@ -46,3 +46,6 @@ __pycache__/
 !.settings/
 !*.a
 !*.lib
+
+# PCM captures from fw.ps1 capture (text dumps and WAVs)
+captures/
