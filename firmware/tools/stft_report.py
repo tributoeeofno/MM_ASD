@@ -279,7 +279,7 @@ def main():
     out = []
     w = out.append
 
-    w("# STFT validation: summary\n")
+    w("# STFT and Mel/log validation: summary\n")
     w(f"Generated {time.strftime('%Y-%m-%d %H:%M')} by `firmware/tools/stft_report.py` from the result files in this folder.\n")
     w("## What was tested\n")
     w("The STFT in `CM7/Src/stft.c`, on the STM32H747I-DISCO (Cortex-M7, 400 MHz): 16 kHz input, "
@@ -517,6 +517,15 @@ def main():
       "powershell -File firmware\\tools\\fw.ps1 all                                         # back to normal firmware\n"
       ".venv\\Scripts\\python firmware\\tools\\peak_monitor.py tone 1000                     # layer 4 (also 250, 4000)\n"
       ".venv\\Scripts\\python firmware\\tools\\peak_monitor.py sweep --seconds 20           # layer 4 sweep\n"
+      "# Mel + log stage (branch mel-log-features)\n"
+      ".venv\\Scripts\\python firmware\\tests\\test_mel.py --out firmware\\validation    # Mel layer 1 (host gcc on PATH)\n"
+      "powershell -File firmware\\tools\\fw.ps1 all -TestMode                               # test firmware\n"
+      ".venv\\Scripts\\python firmware\\tools\\mel_board_check.py known                      # Mel layer 2\n"
+      ".venv\\Scripts\\python firmware\\tools\\mel_board_check.py mic --bursts 5             # Mel layer 3\n"
+      ".venv\\Scripts\\python firmware\\tools\\mel_board_check.py timing                     # T1, T2\n"
+      "powershell -File firmware\\tools\\fw.ps1 all                                         # default firmware\n"
+      ".venv\\Scripts\\python firmware\\tools\\mel_board_check.py modes                      # D1\n"
+      ".venv\\Scripts\\python firmware\\tools\\mel_board_check.py prodlog                    # timing cross-check\n"
       ".venv\\Scripts\\python firmware\\tools\\stft_report.py                                # this file\n```\n")
     (V / "summary.md").write_text("\n".join(out), encoding="utf-8")
     print(f"wrote {V / 'summary.md'}; plots: {', '.join(p for p in plots.values() if p)}")

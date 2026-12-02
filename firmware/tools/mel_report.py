@@ -55,6 +55,76 @@ def pf(ok):
     return "PASS" if ok else "**FAIL**"
 
 
+def plots():
+    """Board vs reference plots for the Mel section (called while stft_report's style is active)."""
+    import sys
+    import matplotlib.pyplot as plt
+    import numpy as np
+    sys.path.insert(0, str(V.parent / "tests"))
+    import mel_reference as M
+    out = {}
+    PL = V / "plots"
+    PL.mkdir(exist_ok=True)
+    board_c, ref_c, base_c = "#257de0", "#f47230", "#00b894"
+    mic = V / "raw" / "mel_layer3_mic.npz"
+    if mic.exists():
+        d = np.load(mic)
+        bursts = sorted({k.split("_")[0] for k in d.keys()})
+        err = []
+        for b in bursts:
+            _, _, ref_log = M.reference(d[f"{b}_pcm"])
+            err.append(np.abs(d[f"{b}_logmel"] - ref_log[:len(d[f"{b}_logmel"])]))
+        err = np.concatenate(err)
+        b0 = bursts[0]
+        _, _, ref_log = M.reference(d[f"{b0}_pcm"])
+        fig, axs = plt.subplots(2, 1, figsize=(7, 5.5), height_ratios=[2, 1.3], sharex=True)
+        axs[0].plot(ref_log[10], color=ref_c, lw=2.2, label="float64 reference from the board's PCM")
+        axs[0].plot(d[f"{b0}_logmel"][10], color=board_c, lw=1, ls="--", label="board log-Mel (float32)")
+        axs[0].set_ylabel("ln(S + 1)")
+        axs[0].set_title("Mel layer 3, microphone: one frame of room sound, board vs reference")
+        axs[0].legend(loc="upper right", fontsize=8)
+        axs[1].semilogy(np.maximum(err.max(axis=0), 1e-12), color=board_c, lw=1, label=f"board ({len(err)} frames)")
+        axs[1].axhline(M.TOL_E3, color="#191919", lw=1, ls=":")
+        axs[1].text(127, M.TOL_E3 * 1.3, "E3 limit 1e-4", ha="right", va="bottom", color="#666666", fontsize=8)
+        axs[1].set_ylim(1e-10, 1e-3)
+        axs[1].set_xlabel("Mel band")
+        axs[1].set_ylabel("|ln error|")
+        axs[1].set_title("largest |error| of ln(S + 1) per band over all frames", fontweight="normal")
+        fig.tight_layout()
+        fig.savefig(PL / "mel_layer3_mic.png", bbox_inches="tight", facecolor="white")
+        plt.close(fig)
+        out["mic"] = "plots/mel_layer3_mic.png"
+    tim = V / "raw" / "mel_timing.npz"
+    tj = load("mel_timing.json")
+    if tim.exists() and tj:
+        d = np.load(tim)
+        clk = 400.0
+        fig, ax = plt.subplots(figsize=(8, 2.8))
+        budget = 32.0
+        for row, label in enumerate(("T1", "T2")):
+            mode = {r["label"]: r["mode"] for r in tj["results"]}[label]
+            parts = [("STFT", d[f"{label}_stft_cycles"].max() / clk / 1000, board_c),
+                     ("Mel + log", d[f"{label}_mel_cycles"].max() / clk / 1000, base_c),
+                     ("send", d[f"{label}_send_cycles"].max() / clk / 1000, ref_c)]
+            left = 0.0
+            for name, w_, c in parts:
+                ax.barh([row], [w_], left=left, color=c, edgecolor="white", height=0.5,
+                        label=name if row == 0 else None)
+                left += w_
+            ax.text(left + 0.3, row, f"{left:.1f} ms ({100 * left / budget:.0f}%)", va="center", fontsize=8)
+        ax.set_yticks([0, 1], ["T1: stream mode 4", "T2: stream mode 2"])
+        ax.set_xlim(0, budget)
+        ax.set_xlabel("worst case within one 32 ms hop (ms), 2048 frames per run")
+        ax.set_title("Timing: STFT + Mel + log + send")
+        ax.legend(loc="lower right", fontsize=8, ncol=3)
+        ax.grid(axis="y", visible=False)
+        fig.tight_layout()
+        fig.savefig(PL / "mel_timing.png", bbox_inches="tight", facecolor="white")
+        plt.close(fig)
+        out["timing"] = "plots/mel_timing.png"
+    return out
+
+
 def section():
     out = []
     w = out.append
@@ -89,10 +159,12 @@ def section():
                 if not c["check"].startswith(("frames", "C1", "scale")):
                     w(f"| {r['case'].split(':')[0]} | {c['check']} | {c['expected']} | {c['measured']} | {pf(c['pass'])} |")
         w("")
-    for name, title in (("mel_layer2_board.json", "Mel layer 2: known signals on the board"),
-                        ("mel_layer3_mic.json", "Mel layer 3: microphone on the board"),
-                        ("mel_modes.json", "Mode switch"),
-                        ("mel_timing.json", "Timing: STFT + mel + log")):
+    figs = plots()
+    for name, title, fig in (("mel_layer2_board.json", "Mel layer 2: known signals on the board", None),
+                             ("mel_layer3_mic.json", "Mel layer 3: microphone on the board", "mic"),
+                             ("mel_modes.json", "Mode switch (D1)", None),
+                             ("mel_timing.json", "Timing: STFT + Mel + log (T1, T2)", "timing"),
+                             ("mel_timing_production.json", "Timing cross-check on the default firmware", None)):
         w(f"### {title}\n")
         d = load(name)
         if not d:
@@ -100,4 +172,6 @@ def section():
             continue
         w(d.get("markdown", ""))
         w("")
+        if fig and fig in figs:
+            w(f"![{title}]({figs[fig]})\n")
     return "\n".join(out)

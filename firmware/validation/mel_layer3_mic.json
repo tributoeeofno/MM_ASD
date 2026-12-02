@@ -1,0 +1,391 @@
+{
+ "meta": {
+  "port": "COM3",
+  "date": "2026-12-03 01:04:05",
+  "numpy": "2.5.4",
+  "librosa": "1.0.0",
+  "python": "3.13.15"
+ },
+ "results": [
+  {
+   "burst": 1,
+   "mode": 4,
+   "pcm_rms": 1085.3132122311356,
+   "stage": {
+    "frames": 32,
+    "mel_rel_err": 2.476374293753586e-07,
+    "mel_zero_bands_exact": true,
+    "log_abs_err": 1.294700320286779e-07,
+    "finite": true,
+    "log_min": 5.602820692729438e-06,
+    "pass": true
+   },
+   "e2e": {
+    "frames": 32,
+    "mel_norm_err": 4.0149743873904844e-07,
+    "mel_band_rel_err": 1.5095250102234645e-05,
+    "bands_checked": 4079,
+    "log_abs_err": 3.2802211724636265e-07,
+    "finite": true,
+    "log_min": 5.602820692729438e-06,
+    "silent_frames": 0,
+    "pass": true
+   },
+   "checks": [
+    {
+     "check": "S1 stream mode 4: frames received / equal to the board's arrays",
+     "expected": "32 / 32",
+     "measured": "32 / 32",
+     "pass": true
+    },
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "audio dropped during the run",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    }
+   ],
+   "log_mel_range": [
+    5.602820692729438e-06,
+    3.4546620845794678
+   ],
+   "meta": {
+    "mode": 1,
+    "case": 77,
+    "frames": 32,
+    "pcm_samples": 16896,
+    "dropped_ms": 0,
+    "queue_peak": 128,
+    "sysclk_hz": 400000000,
+    "stream_on": 1,
+    "hop": 512,
+    "queue_size": 4096,
+    "out_mode": 4
+   },
+   "overall_pass": true
+  },
+  {
+   "burst": 2,
+   "mode": 4,
+   "pcm_rms": 600.4692442327191,
+   "stage": {
+    "frames": 32,
+    "mel_rel_err": 2.3328275297897306e-07,
+    "mel_zero_bands_exact": true,
+    "log_abs_err": 8.037239385139117e-08,
+    "finite": true,
+    "log_min": 5.960446742392378e-06,
+    "pass": true
+   },
+   "e2e": {
+    "frames": 32,
+    "mel_norm_err": 4.2584187949894083e-07,
+    "mel_band_rel_err": 5.067580575725733e-06,
+    "bands_checked": 4096,
+    "log_abs_err": 8.663539374786922e-08,
+    "finite": true,
+    "log_min": 5.960446742392378e-06,
+    "silent_frames": 0,
+    "pass": true
+   },
+   "checks": [
+    {
+     "check": "S1 stream mode 4: frames received / equal to the board's arrays",
+     "expected": "32 / 32",
+     "measured": "32 / 32",
+     "pass": true
+    },
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "audio dropped during the run",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    }
+   ],
+   "log_mel_range": [
+    5.960446742392378e-06,
+    0.9811393618583679
+   ],
+   "meta": {
+    "mode": 1,
+    "case": 77,
+    "frames": 32,
+    "pcm_samples": 16896,
+    "dropped_ms": 0,
+    "queue_peak": 128,
+    "sysclk_hz": 400000000,
+    "stream_on": 1,
+    "hop": 512,
+    "queue_size": 4096,
+    "out_mode": 4
+   },
+   "overall_pass": true
+  },
+  {
+   "burst": 3,
+   "mode": 4,
+   "pcm_rms": 699.7673590350105,
+   "stage": {
+    "frames": 32,
+    "mel_rel_err": 2.441963652354133e-07,
+    "mel_zero_bands_exact": true,
+    "log_abs_err": 1.1502335806046204e-07,
+    "finite": true,
+    "log_min": 6.079655122448457e-06,
+    "pass": true
+   },
+   "e2e": {
+    "frames": 32,
+    "mel_norm_err": 3.0330661051446766e-07,
+    "mel_band_rel_err": 5.849583729000974e-06,
+    "bands_checked": 4096,
+    "log_abs_err": 1.7327606838257736e-07,
+    "finite": true,
+    "log_min": 6.079655122448457e-06,
+    "silent_frames": 0,
+    "pass": true
+   },
+   "checks": [
+    {
+     "check": "S1 stream mode 4: frames received / equal to the board's arrays",
+     "expected": "32 / 32",
+     "measured": "32 / 32",
+     "pass": true
+    },
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "audio dropped during the run",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    }
+   ],
+   "log_mel_range": [
+    6.079655122448457e-06,
+    1.432389497756958
+   ],
+   "meta": {
+    "mode": 1,
+    "case": 77,
+    "frames": 32,
+    "pcm_samples": 16896,
+    "dropped_ms": 0,
+    "queue_peak": 128,
+    "sysclk_hz": 400000000,
+    "stream_on": 1,
+    "hop": 512,
+    "queue_size": 4096,
+    "out_mode": 4
+   },
+   "overall_pass": true
+  },
+  {
+   "burst": 4,
+   "mode": 4,
+   "pcm_rms": 1043.4723969939753,
+   "stage": {
+    "frames": 32,
+    "mel_rel_err": 2.1809829656692025e-07,
+    "mel_zero_bands_exact": true,
+    "log_abs_err": 1.7216013059595525e-07,
+    "finite": true,
+    "log_min": 6.794906312279636e-06,
+    "pass": true
+   },
+   "e2e": {
+    "frames": 32,
+    "mel_norm_err": 2.478305366676413e-07,
+    "mel_band_rel_err": 1.9073106954759643e-05,
+    "bands_checked": 4086,
+    "log_abs_err": 3.3068563998206457e-07,
+    "finite": true,
+    "log_min": 6.794906312279636e-06,
+    "silent_frames": 0,
+    "pass": true
+   },
+   "checks": [
+    {
+     "check": "S1 stream mode 4: frames received / equal to the board's arrays",
+     "expected": "32 / 32",
+     "measured": "32 / 32",
+     "pass": true
+    },
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "audio dropped during the run",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    }
+   ],
+   "log_mel_range": [
+    6.794906312279636e-06,
+    2.7221784591674805
+   ],
+   "meta": {
+    "mode": 1,
+    "case": 77,
+    "frames": 32,
+    "pcm_samples": 16896,
+    "dropped_ms": 0,
+    "queue_peak": 128,
+    "sysclk_hz": 400000000,
+    "stream_on": 1,
+    "hop": 512,
+    "queue_size": 4096,
+    "out_mode": 4
+   },
+   "overall_pass": true
+  },
+  {
+   "burst": 5,
+   "mode": 4,
+   "pcm_rms": 661.120708274284,
+   "stage": {
+    "frames": 32,
+    "mel_rel_err": 2.8869616440547996e-07,
+    "mel_zero_bands_exact": true,
+    "log_abs_err": 1.4316962104743425e-07,
+    "finite": true,
+    "log_min": 6.556489552167477e-06,
+    "pass": true
+   },
+   "e2e": {
+    "frames": 32,
+    "mel_norm_err": 3.3558493506714356e-07,
+    "mel_band_rel_err": 7.228854042193736e-06,
+    "bands_checked": 4096,
+    "log_abs_err": 1.4962240846294605e-07,
+    "finite": true,
+    "log_min": 6.556489552167477e-06,
+    "silent_frames": 0,
+    "pass": true
+   },
+   "checks": [
+    {
+     "check": "S1 stream mode 4: frames received / equal to the board's arrays",
+     "expected": "32 / 32",
+     "measured": "32 / 32",
+     "pass": true
+    },
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "audio dropped during the run",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    }
+   ],
+   "log_mel_range": [
+    6.556489552167477e-06,
+    2.1773464679718018
+   ],
+   "meta": {
+    "mode": 1,
+    "case": 77,
+    "frames": 32,
+    "pcm_samples": 16896,
+    "dropped_ms": 0,
+    "queue_peak": 128,
+    "sysclk_hz": 400000000,
+    "stream_on": 1,
+    "hop": 512,
+    "queue_size": 4096,
+    "out_mode": 4
+   },
+   "overall_pass": true
+  },
+  {
+   "burst": 6,
+   "mode": 0,
+   "pcm_rms": 1912.425246221142,
+   "stage": {
+    "frames": 32,
+    "mel_rel_err": 2.2989098790508034e-07,
+    "mel_zero_bands_exact": true,
+    "log_abs_err": 1.6448690942638677e-07,
+    "finite": true,
+    "log_min": 1.2159273865108844e-05,
+    "pass": true
+   },
+   "e2e": {
+    "frames": 32,
+    "mel_norm_err": 3.3560913670988133e-07,
+    "mel_band_rel_err": 2.252364763252618e-05,
+    "bands_checked": 4094,
+    "log_abs_err": 3.302921589565244e-07,
+    "finite": true,
+    "log_min": 1.2159273865108844e-05,
+    "silent_frames": 0,
+    "pass": true
+   },
+   "checks": [
+    {
+     "check": "S1 stream mode 0: frames received / equal to the board's PCM",
+     "expected": "32 / 32",
+     "measured": "32 / 32",
+     "pass": true
+    },
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "audio dropped during the run",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    }
+   ],
+   "log_mel_range": [
+    1.2159273865108844e-05,
+    3.482809543609619
+   ],
+   "meta": {
+    "mode": 1,
+    "case": 77,
+    "frames": 32,
+    "pcm_samples": 16896,
+    "dropped_ms": 0,
+    "queue_peak": 208,
+    "sysclk_hz": 400000000,
+    "stream_on": 1,
+    "hop": 512,
+    "queue_size": 4096,
+    "out_mode": 0
+   },
+   "overall_pass": true
+  }
+ ],
+ "overall_pass": true,
+ "markdown": "6 bursts of 32 frames (192 frames) of room sound, test build, microphone as the source; the stream was in mode 4 for bursts 1\u20135 and mode 0 for the last. For each frame the board's log-Mel is compared with the reference computed from the exact PCM it pushed (same frames).\n\n| Burst | Mode | PCM RMS | S1 stream | Stage: S rel. / ln | E2E: S norm. / band rel. / ln | ln(S+1) range | Dropped | Result |\n|---|---|---|---|---|---|---|---|---|\n| 1 | 4 | 1085 | 32 / 32 | 2.48e-07 / 1.29e-07 | 4.01e-07 / 1.51e-05 / 3.28e-07 | 5.6e-06 \u2026 3.45 | 0 ms | PASS |\n| 2 | 4 | 600 | 32 / 32 | 2.33e-07 / 8.04e-08 | 4.26e-07 / 5.07e-06 / 8.66e-08 | 5.96e-06 \u2026 0.981 | 0 ms | PASS |\n| 3 | 4 | 700 | 32 / 32 | 2.44e-07 / 1.15e-07 | 3.03e-07 / 5.85e-06 / 1.73e-07 | 6.08e-06 \u2026 1.43 | 0 ms | PASS |\n| 4 | 4 | 1043 | 32 / 32 | 2.18e-07 / 1.72e-07 | 2.48e-07 / 1.91e-05 / 3.31e-07 | 6.79e-06 \u2026 2.72 | 0 ms | PASS |\n| 5 | 4 | 661 | 32 / 32 | 2.89e-07 / 1.43e-07 | 3.36e-07 / 7.23e-06 / 1.50e-07 | 6.56e-06 \u2026 2.18 | 0 ms | PASS |\n| 6 | 0 | 1912 | 32 / 32 | 2.30e-07 / 1.64e-07 | 3.36e-07 / 2.25e-05 / 3.30e-07 | 1.22e-05 \u2026 3.48 | 0 ms | PASS |\n\n6 of 6 bursts pass; 192 frames compared; no NaN/inf: True."
+}

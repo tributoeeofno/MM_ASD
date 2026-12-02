@@ -1,0 +1,3223 @@
+{
+ "meta": {
+  "port": "COM3",
+  "date": "2026-12-03 01:03:38",
+  "numpy": "2.5.4",
+  "librosa": "1.0.0",
+  "python": "3.13.15"
+ },
+ "results": [
+  {
+   "case": "0: silence",
+   "mode": 0,
+   "stage": {
+    "frames": 32,
+    "mel_rel_err": 0.0,
+    "mel_zero_bands_exact": true,
+    "log_abs_err": 0.0,
+    "finite": true,
+    "log_min": 0.0,
+    "pass": true
+   },
+   "e2e": {
+    "frames": 32,
+    "mel_norm_err": 0.0,
+    "mel_band_rel_err": 0.0,
+    "bands_checked": 0,
+    "log_abs_err": 0.0,
+    "finite": true,
+    "log_min": 0.0,
+    "silent_frames": 32,
+    "pass": true
+   },
+   "checks": [
+    {
+     "check": "S1 stream mode 0: frames received / equal to the board's PCM",
+     "expected": "32 / 32",
+     "measured": "32 / 32",
+     "pass": true
+    },
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "audio dropped during the run",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    },
+    {
+     "check": "board PCM equals the generated signal",
+     "expected": "0 samples differ",
+     "measured": "0 differ",
+     "pass": true
+    },
+    {
+     "check": "silence: S = 0 and ln(S + beta) = ln(beta) exactly",
+     "expected": "0 and 0",
+     "measured": "max S 0, log in [0, 0]",
+     "pass": true
+    },
+    {
+     "check": "stream frames of another mode during the run",
+     "expected": "0",
+     "measured": "0",
+     "pass": true
+    }
+   ],
+   "meta": {
+    "mode": 1,
+    "case": 0,
+    "frames": 32,
+    "pcm_samples": 16896,
+    "dropped_ms": 0,
+    "queue_peak": 208,
+    "sysclk_hz": 400000000,
+    "stream_on": 1,
+    "hop": 512,
+    "queue_size": 4096,
+    "out_mode": 0
+   },
+   "overall_pass": true
+  },
+  {
+   "case": "0: silence",
+   "mode": 1,
+   "stage": {
+    "frames": 32,
+    "mel_rel_err": 0.0,
+    "mel_zero_bands_exact": true,
+    "log_abs_err": 0.0,
+    "finite": true,
+    "log_min": 0.0,
+    "pass": true
+   },
+   "e2e": {
+    "frames": 32,
+    "mel_norm_err": 0.0,
+    "mel_band_rel_err": 0.0,
+    "bands_checked": 0,
+    "log_abs_err": 0.0,
+    "finite": true,
+    "log_min": 0.0,
+    "silent_frames": 32,
+    "pass": true
+   },
+   "checks": [
+    {
+     "check": "S1 stream mode 1: frames received / equal to the board's arrays",
+     "expected": "32 / 32",
+     "measured": "32 / 32",
+     "pass": true
+    },
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "audio dropped during the run",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    },
+    {
+     "check": "board PCM equals the generated signal",
+     "expected": "0 samples differ",
+     "measured": "0 differ",
+     "pass": true
+    },
+    {
+     "check": "silence: S = 0 and ln(S + beta) = ln(beta) exactly",
+     "expected": "0 and 0",
+     "measured": "max S 0, log in [0, 0]",
+     "pass": true
+    },
+    {
+     "check": "stream frames of another mode during the run",
+     "expected": "0",
+     "measured": "0",
+     "pass": true
+    }
+   ],
+   "meta": {
+    "mode": 1,
+    "case": 0,
+    "frames": 32,
+    "pcm_samples": 16896,
+    "dropped_ms": 0,
+    "queue_peak": 384,
+    "sysclk_hz": 400000000,
+    "stream_on": 1,
+    "hop": 512,
+    "queue_size": 4096,
+    "out_mode": 1
+   },
+   "overall_pass": true
+  },
+  {
+   "case": "0: silence",
+   "mode": 2,
+   "stage": {
+    "frames": 32,
+    "mel_rel_err": 0.0,
+    "mel_zero_bands_exact": true,
+    "log_abs_err": 0.0,
+    "finite": true,
+    "log_min": 0.0,
+    "pass": true
+   },
+   "e2e": {
+    "frames": 32,
+    "mel_norm_err": 0.0,
+    "mel_band_rel_err": 0.0,
+    "bands_checked": 0,
+    "log_abs_err": 0.0,
+    "finite": true,
+    "log_min": 0.0,
+    "silent_frames": 32,
+    "pass": true
+   },
+   "checks": [
+    {
+     "check": "S1 stream mode 2: frames received / equal to the board's arrays",
+     "expected": "32 / 32",
+     "measured": "32 / 32",
+     "pass": true
+    },
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "audio dropped during the run",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    },
+    {
+     "check": "board PCM equals the generated signal",
+     "expected": "0 samples differ",
+     "measured": "0 differ",
+     "pass": true
+    },
+    {
+     "check": "silence: S = 0 and ln(S + beta) = ln(beta) exactly",
+     "expected": "0 and 0",
+     "measured": "max S 0, log in [0, 0]",
+     "pass": true
+    },
+    {
+     "check": "stream frames of another mode during the run",
+     "expected": "0",
+     "measured": "0",
+     "pass": true
+    }
+   ],
+   "meta": {
+    "mode": 1,
+    "case": 0,
+    "frames": 32,
+    "pcm_samples": 16896,
+    "dropped_ms": 0,
+    "queue_peak": 384,
+    "sysclk_hz": 400000000,
+    "stream_on": 1,
+    "hop": 512,
+    "queue_size": 4096,
+    "out_mode": 2
+   },
+   "overall_pass": true
+  },
+  {
+   "case": "0: silence",
+   "mode": 3,
+   "stage": {
+    "frames": 32,
+    "mel_rel_err": 0.0,
+    "mel_zero_bands_exact": true,
+    "log_abs_err": 0.0,
+    "finite": true,
+    "log_min": 0.0,
+    "pass": true
+   },
+   "e2e": {
+    "frames": 32,
+    "mel_norm_err": 0.0,
+    "mel_band_rel_err": 0.0,
+    "bands_checked": 0,
+    "log_abs_err": 0.0,
+    "finite": true,
+    "log_min": 0.0,
+    "silent_frames": 32,
+    "pass": true
+   },
+   "checks": [
+    {
+     "check": "S1 stream mode 3: frames received / equal to the board's arrays",
+     "expected": "32 / 32",
+     "measured": "32 / 32",
+     "pass": true
+    },
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "audio dropped during the run",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    },
+    {
+     "check": "board PCM equals the generated signal",
+     "expected": "0 samples differ",
+     "measured": "0 differ",
+     "pass": true
+    },
+    {
+     "check": "silence: S = 0 and ln(S + beta) = ln(beta) exactly",
+     "expected": "0 and 0",
+     "measured": "max S 0, log in [0, 0]",
+     "pass": true
+    },
+    {
+     "check": "stream frames of another mode during the run",
+     "expected": "0",
+     "measured": "0",
+     "pass": true
+    }
+   ],
+   "meta": {
+    "mode": 1,
+    "case": 0,
+    "frames": 32,
+    "pcm_samples": 16896,
+    "dropped_ms": 0,
+    "queue_peak": 128,
+    "sysclk_hz": 400000000,
+    "stream_on": 1,
+    "hop": 512,
+    "queue_size": 4096,
+    "out_mode": 3
+   },
+   "overall_pass": true
+  },
+  {
+   "case": "0: silence",
+   "mode": 4,
+   "stage": {
+    "frames": 32,
+    "mel_rel_err": 0.0,
+    "mel_zero_bands_exact": true,
+    "log_abs_err": 0.0,
+    "finite": true,
+    "log_min": 0.0,
+    "pass": true
+   },
+   "e2e": {
+    "frames": 32,
+    "mel_norm_err": 0.0,
+    "mel_band_rel_err": 0.0,
+    "bands_checked": 0,
+    "log_abs_err": 0.0,
+    "finite": true,
+    "log_min": 0.0,
+    "silent_frames": 32,
+    "pass": true
+   },
+   "checks": [
+    {
+     "check": "S1 stream mode 4: frames received / equal to the board's arrays",
+     "expected": "32 / 32",
+     "measured": "32 / 32",
+     "pass": true
+    },
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "audio dropped during the run",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    },
+    {
+     "check": "board PCM equals the generated signal",
+     "expected": "0 samples differ",
+     "measured": "0 differ",
+     "pass": true
+    },
+    {
+     "check": "silence: S = 0 and ln(S + beta) = ln(beta) exactly",
+     "expected": "0 and 0",
+     "measured": "max S 0, log in [0, 0]",
+     "pass": true
+    },
+    {
+     "check": "stream frames of another mode during the run",
+     "expected": "0",
+     "measured": "0",
+     "pass": true
+    }
+   ],
+   "meta": {
+    "mode": 1,
+    "case": 0,
+    "frames": 32,
+    "pcm_samples": 16896,
+    "dropped_ms": 0,
+    "queue_peak": 128,
+    "sysclk_hz": 400000000,
+    "stream_on": 1,
+    "hop": 512,
+    "queue_size": 4096,
+    "out_mode": 4
+   },
+   "overall_pass": true
+  },
+  {
+   "case": "1: DC 8000",
+   "mode": 0,
+   "stage": {
+    "frames": 32,
+    "mel_rel_err": 1.4254976560223776e-07,
+    "mel_zero_bands_exact": true,
+    "log_abs_err": 1.0994257682028774e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "pass": true
+   },
+   "e2e": {
+    "frames": 32,
+    "mel_norm_err": 1.2558787197483076e-08,
+    "mel_band_rel_err": 1.2558787197483076e-08,
+    "bands_checked": 32,
+    "log_abs_err": 9.739161654920281e-08,
+    "finite": true,
+    "log_min": 0.0,
+    "silent_frames": 0,
+    "pass": true
+   },
+   "checks": [
+    {
+     "check": "S1 stream mode 0: frames received / equal to the board's PCM",
+     "expected": "32 / 32",
+     "measured": "32 / 32",
+     "pass": true
+    },
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "audio dropped during the run",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    },
+    {
+     "check": "board PCM equals the generated signal",
+     "expected": "0 samples differ",
+     "measured": "0 differ",
+     "pass": true
+    },
+    {
+     "check": "stream frames of another mode during the run",
+     "expected": "0",
+     "measured": "0",
+     "pass": true
+    }
+   ],
+   "meta": {
+    "mode": 1,
+    "case": 1,
+    "frames": 32,
+    "pcm_samples": 16896,
+    "dropped_ms": 0,
+    "queue_peak": 208,
+    "sysclk_hz": 400000000,
+    "stream_on": 1,
+    "hop": 512,
+    "queue_size": 4096,
+    "out_mode": 0
+   },
+   "overall_pass": true
+  },
+  {
+   "case": "1: DC 8000",
+   "mode": 1,
+   "stage": {
+    "frames": 32,
+    "mel_rel_err": 1.4254976560223776e-07,
+    "mel_zero_bands_exact": true,
+    "log_abs_err": 1.0994257682028774e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "pass": true
+   },
+   "e2e": {
+    "frames": 32,
+    "mel_norm_err": 1.2558787197483076e-08,
+    "mel_band_rel_err": 1.2558787197483076e-08,
+    "bands_checked": 32,
+    "log_abs_err": 9.739161654920281e-08,
+    "finite": true,
+    "log_min": 0.0,
+    "silent_frames": 0,
+    "pass": true
+   },
+   "checks": [
+    {
+     "check": "S1 stream mode 1: frames received / equal to the board's arrays",
+     "expected": "32 / 32",
+     "measured": "32 / 32",
+     "pass": true
+    },
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "audio dropped during the run",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    },
+    {
+     "check": "board PCM equals the generated signal",
+     "expected": "0 samples differ",
+     "measured": "0 differ",
+     "pass": true
+    },
+    {
+     "check": "stream frames of another mode during the run",
+     "expected": "0",
+     "measured": "0",
+     "pass": true
+    }
+   ],
+   "meta": {
+    "mode": 1,
+    "case": 1,
+    "frames": 32,
+    "pcm_samples": 16896,
+    "dropped_ms": 0,
+    "queue_peak": 384,
+    "sysclk_hz": 400000000,
+    "stream_on": 1,
+    "hop": 512,
+    "queue_size": 4096,
+    "out_mode": 1
+   },
+   "overall_pass": true
+  },
+  {
+   "case": "1: DC 8000",
+   "mode": 2,
+   "stage": {
+    "frames": 32,
+    "mel_rel_err": 1.4254976560223776e-07,
+    "mel_zero_bands_exact": true,
+    "log_abs_err": 1.0994257682028774e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "pass": true
+   },
+   "e2e": {
+    "frames": 32,
+    "mel_norm_err": 1.2558787197483076e-08,
+    "mel_band_rel_err": 1.2558787197483076e-08,
+    "bands_checked": 32,
+    "log_abs_err": 9.739161654920281e-08,
+    "finite": true,
+    "log_min": 0.0,
+    "silent_frames": 0,
+    "pass": true
+   },
+   "checks": [
+    {
+     "check": "S1 stream mode 2: frames received / equal to the board's arrays",
+     "expected": "32 / 32",
+     "measured": "32 / 32",
+     "pass": true
+    },
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "audio dropped during the run",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    },
+    {
+     "check": "board PCM equals the generated signal",
+     "expected": "0 samples differ",
+     "measured": "0 differ",
+     "pass": true
+    },
+    {
+     "check": "stream frames of another mode during the run",
+     "expected": "0",
+     "measured": "0",
+     "pass": true
+    }
+   ],
+   "meta": {
+    "mode": 1,
+    "case": 1,
+    "frames": 32,
+    "pcm_samples": 16896,
+    "dropped_ms": 0,
+    "queue_peak": 384,
+    "sysclk_hz": 400000000,
+    "stream_on": 1,
+    "hop": 512,
+    "queue_size": 4096,
+    "out_mode": 2
+   },
+   "overall_pass": true
+  },
+  {
+   "case": "1: DC 8000",
+   "mode": 3,
+   "stage": {
+    "frames": 32,
+    "mel_rel_err": 1.4254976560223776e-07,
+    "mel_zero_bands_exact": true,
+    "log_abs_err": 1.0994257682028774e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "pass": true
+   },
+   "e2e": {
+    "frames": 32,
+    "mel_norm_err": 1.2558787197483076e-08,
+    "mel_band_rel_err": 1.2558787197483076e-08,
+    "bands_checked": 32,
+    "log_abs_err": 9.739161654920281e-08,
+    "finite": true,
+    "log_min": 0.0,
+    "silent_frames": 0,
+    "pass": true
+   },
+   "checks": [
+    {
+     "check": "S1 stream mode 3: frames received / equal to the board's arrays",
+     "expected": "32 / 32",
+     "measured": "32 / 32",
+     "pass": true
+    },
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "audio dropped during the run",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    },
+    {
+     "check": "board PCM equals the generated signal",
+     "expected": "0 samples differ",
+     "measured": "0 differ",
+     "pass": true
+    },
+    {
+     "check": "stream frames of another mode during the run",
+     "expected": "0",
+     "measured": "0",
+     "pass": true
+    }
+   ],
+   "meta": {
+    "mode": 1,
+    "case": 1,
+    "frames": 32,
+    "pcm_samples": 16896,
+    "dropped_ms": 0,
+    "queue_peak": 128,
+    "sysclk_hz": 400000000,
+    "stream_on": 1,
+    "hop": 512,
+    "queue_size": 4096,
+    "out_mode": 3
+   },
+   "overall_pass": true
+  },
+  {
+   "case": "1: DC 8000",
+   "mode": 4,
+   "stage": {
+    "frames": 32,
+    "mel_rel_err": 1.4254976560223776e-07,
+    "mel_zero_bands_exact": true,
+    "log_abs_err": 1.0994257682028774e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "pass": true
+   },
+   "e2e": {
+    "frames": 32,
+    "mel_norm_err": 1.2558787197483076e-08,
+    "mel_band_rel_err": 1.2558787197483076e-08,
+    "bands_checked": 32,
+    "log_abs_err": 9.739161654920281e-08,
+    "finite": true,
+    "log_min": 0.0,
+    "silent_frames": 0,
+    "pass": true
+   },
+   "checks": [
+    {
+     "check": "S1 stream mode 4: frames received / equal to the board's arrays",
+     "expected": "32 / 32",
+     "measured": "32 / 32",
+     "pass": true
+    },
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "audio dropped during the run",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    },
+    {
+     "check": "board PCM equals the generated signal",
+     "expected": "0 samples differ",
+     "measured": "0 differ",
+     "pass": true
+    },
+    {
+     "check": "stream frames of another mode during the run",
+     "expected": "0",
+     "measured": "0",
+     "pass": true
+    }
+   ],
+   "meta": {
+    "mode": 1,
+    "case": 1,
+    "frames": 32,
+    "pcm_samples": 16896,
+    "dropped_ms": 0,
+    "queue_peak": 128,
+    "sysclk_hz": 400000000,
+    "stream_on": 1,
+    "hop": 512,
+    "queue_size": 4096,
+    "out_mode": 4
+   },
+   "overall_pass": true
+  },
+  {
+   "case": "2: sine 1000 Hz (bin 64), A=12000",
+   "mode": 0,
+   "stage": {
+    "frames": 32,
+    "mel_rel_err": 2.429771864561569e-07,
+    "mel_zero_bands_exact": true,
+    "log_abs_err": 1.830861280360807e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "pass": true
+   },
+   "e2e": {
+    "frames": 32,
+    "mel_norm_err": 4.534954625264409e-08,
+    "mel_band_rel_err": 9.039066052891071e-08,
+    "bands_checked": 96,
+    "log_abs_err": 1.3284303790328522e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "silent_frames": 0,
+    "pass": true
+   },
+   "checks": [
+    {
+     "check": "S1 stream mode 0: frames received / equal to the board's PCM",
+     "expected": "32 / 32",
+     "measured": "32 / 32",
+     "pass": true
+    },
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "audio dropped during the run",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    },
+    {
+     "check": "board PCM equals the generated signal",
+     "expected": "0 samples differ",
+     "measured": "0 differ",
+     "pass": true
+    },
+    {
+     "check": "1000 Hz tone: S of mel band 42 (largest weight at bin 64)",
+     "expected": "(A(N-1)/4)^2 / 32768^2 * (w[64] + (w[63] + w[65])/4) = 340.278 (+-0.1%)",
+     "measured": "340.467 (+0.0554%)",
+     "pass": true
+    },
+    {
+     "check": "peak mel band in every frame",
+     "expected": "42",
+     "measured": "[42]",
+     "pass": true
+    },
+    {
+     "check": "P' 1000 Hz tone, exact symmetric-Hann spectrum: S of band 42",
+     "expected": "340.463 (+-0.1%)",
+     "measured": "340.467 (+0.00114%)",
+     "pass": true,
+     "informative": true
+    },
+    {
+     "check": "stream frames of another mode during the run",
+     "expected": "0",
+     "measured": "0",
+     "pass": true
+    }
+   ],
+   "meta": {
+    "mode": 1,
+    "case": 2,
+    "frames": 32,
+    "pcm_samples": 16896,
+    "dropped_ms": 0,
+    "queue_peak": 208,
+    "sysclk_hz": 400000000,
+    "stream_on": 1,
+    "hop": 512,
+    "queue_size": 4096,
+    "out_mode": 0
+   },
+   "overall_pass": true
+  },
+  {
+   "case": "2: sine 1000 Hz (bin 64), A=12000",
+   "mode": 1,
+   "stage": {
+    "frames": 32,
+    "mel_rel_err": 2.429771864561569e-07,
+    "mel_zero_bands_exact": true,
+    "log_abs_err": 1.830861280360807e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "pass": true
+   },
+   "e2e": {
+    "frames": 32,
+    "mel_norm_err": 4.534954625264409e-08,
+    "mel_band_rel_err": 9.039066052891071e-08,
+    "bands_checked": 96,
+    "log_abs_err": 1.3284303790328522e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "silent_frames": 0,
+    "pass": true
+   },
+   "checks": [
+    {
+     "check": "S1 stream mode 1: frames received / equal to the board's arrays",
+     "expected": "32 / 32",
+     "measured": "32 / 32",
+     "pass": true
+    },
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "audio dropped during the run",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    },
+    {
+     "check": "board PCM equals the generated signal",
+     "expected": "0 samples differ",
+     "measured": "0 differ",
+     "pass": true
+    },
+    {
+     "check": "1000 Hz tone: S of mel band 42 (largest weight at bin 64)",
+     "expected": "(A(N-1)/4)^2 / 32768^2 * (w[64] + (w[63] + w[65])/4) = 340.278 (+-0.1%)",
+     "measured": "340.467 (+0.0554%)",
+     "pass": true
+    },
+    {
+     "check": "peak mel band in every frame",
+     "expected": "42",
+     "measured": "[42]",
+     "pass": true
+    },
+    {
+     "check": "P' 1000 Hz tone, exact symmetric-Hann spectrum: S of band 42",
+     "expected": "340.463 (+-0.1%)",
+     "measured": "340.467 (+0.00114%)",
+     "pass": true,
+     "informative": true
+    },
+    {
+     "check": "stream frames of another mode during the run",
+     "expected": "0",
+     "measured": "0",
+     "pass": true
+    }
+   ],
+   "meta": {
+    "mode": 1,
+    "case": 2,
+    "frames": 32,
+    "pcm_samples": 16896,
+    "dropped_ms": 0,
+    "queue_peak": 384,
+    "sysclk_hz": 400000000,
+    "stream_on": 1,
+    "hop": 512,
+    "queue_size": 4096,
+    "out_mode": 1
+   },
+   "overall_pass": true
+  },
+  {
+   "case": "2: sine 1000 Hz (bin 64), A=12000",
+   "mode": 2,
+   "stage": {
+    "frames": 32,
+    "mel_rel_err": 2.429771864561569e-07,
+    "mel_zero_bands_exact": true,
+    "log_abs_err": 1.830861280360807e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "pass": true
+   },
+   "e2e": {
+    "frames": 32,
+    "mel_norm_err": 4.534954625264409e-08,
+    "mel_band_rel_err": 9.039066052891071e-08,
+    "bands_checked": 96,
+    "log_abs_err": 1.3284303790328522e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "silent_frames": 0,
+    "pass": true
+   },
+   "checks": [
+    {
+     "check": "S1 stream mode 2: frames received / equal to the board's arrays",
+     "expected": "32 / 32",
+     "measured": "32 / 32",
+     "pass": true
+    },
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "audio dropped during the run",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    },
+    {
+     "check": "board PCM equals the generated signal",
+     "expected": "0 samples differ",
+     "measured": "0 differ",
+     "pass": true
+    },
+    {
+     "check": "1000 Hz tone: S of mel band 42 (largest weight at bin 64)",
+     "expected": "(A(N-1)/4)^2 / 32768^2 * (w[64] + (w[63] + w[65])/4) = 340.278 (+-0.1%)",
+     "measured": "340.467 (+0.0554%)",
+     "pass": true
+    },
+    {
+     "check": "peak mel band in every frame",
+     "expected": "42",
+     "measured": "[42]",
+     "pass": true
+    },
+    {
+     "check": "P' 1000 Hz tone, exact symmetric-Hann spectrum: S of band 42",
+     "expected": "340.463 (+-0.1%)",
+     "measured": "340.467 (+0.00114%)",
+     "pass": true,
+     "informative": true
+    },
+    {
+     "check": "stream frames of another mode during the run",
+     "expected": "0",
+     "measured": "0",
+     "pass": true
+    }
+   ],
+   "meta": {
+    "mode": 1,
+    "case": 2,
+    "frames": 32,
+    "pcm_samples": 16896,
+    "dropped_ms": 0,
+    "queue_peak": 384,
+    "sysclk_hz": 400000000,
+    "stream_on": 1,
+    "hop": 512,
+    "queue_size": 4096,
+    "out_mode": 2
+   },
+   "overall_pass": true
+  },
+  {
+   "case": "2: sine 1000 Hz (bin 64), A=12000",
+   "mode": 3,
+   "stage": {
+    "frames": 32,
+    "mel_rel_err": 2.429771864561569e-07,
+    "mel_zero_bands_exact": true,
+    "log_abs_err": 1.830861280360807e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "pass": true
+   },
+   "e2e": {
+    "frames": 32,
+    "mel_norm_err": 4.534954625264409e-08,
+    "mel_band_rel_err": 9.039066052891071e-08,
+    "bands_checked": 96,
+    "log_abs_err": 1.3284303790328522e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "silent_frames": 0,
+    "pass": true
+   },
+   "checks": [
+    {
+     "check": "S1 stream mode 3: frames received / equal to the board's arrays",
+     "expected": "32 / 32",
+     "measured": "32 / 32",
+     "pass": true
+    },
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "audio dropped during the run",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    },
+    {
+     "check": "board PCM equals the generated signal",
+     "expected": "0 samples differ",
+     "measured": "0 differ",
+     "pass": true
+    },
+    {
+     "check": "1000 Hz tone: S of mel band 42 (largest weight at bin 64)",
+     "expected": "(A(N-1)/4)^2 / 32768^2 * (w[64] + (w[63] + w[65])/4) = 340.278 (+-0.1%)",
+     "measured": "340.467 (+0.0554%)",
+     "pass": true
+    },
+    {
+     "check": "peak mel band in every frame",
+     "expected": "42",
+     "measured": "[42]",
+     "pass": true
+    },
+    {
+     "check": "P' 1000 Hz tone, exact symmetric-Hann spectrum: S of band 42",
+     "expected": "340.463 (+-0.1%)",
+     "measured": "340.467 (+0.00114%)",
+     "pass": true,
+     "informative": true
+    },
+    {
+     "check": "stream frames of another mode during the run",
+     "expected": "0",
+     "measured": "0",
+     "pass": true
+    }
+   ],
+   "meta": {
+    "mode": 1,
+    "case": 2,
+    "frames": 32,
+    "pcm_samples": 16896,
+    "dropped_ms": 0,
+    "queue_peak": 128,
+    "sysclk_hz": 400000000,
+    "stream_on": 1,
+    "hop": 512,
+    "queue_size": 4096,
+    "out_mode": 3
+   },
+   "overall_pass": true
+  },
+  {
+   "case": "2: sine 1000 Hz (bin 64), A=12000",
+   "mode": 4,
+   "stage": {
+    "frames": 32,
+    "mel_rel_err": 2.429771864561569e-07,
+    "mel_zero_bands_exact": true,
+    "log_abs_err": 1.830861280360807e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "pass": true
+   },
+   "e2e": {
+    "frames": 32,
+    "mel_norm_err": 4.534954625264409e-08,
+    "mel_band_rel_err": 9.039066052891071e-08,
+    "bands_checked": 96,
+    "log_abs_err": 1.3284303790328522e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "silent_frames": 0,
+    "pass": true
+   },
+   "checks": [
+    {
+     "check": "S1 stream mode 4: frames received / equal to the board's arrays",
+     "expected": "32 / 32",
+     "measured": "32 / 32",
+     "pass": true
+    },
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "audio dropped during the run",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    },
+    {
+     "check": "board PCM equals the generated signal",
+     "expected": "0 samples differ",
+     "measured": "0 differ",
+     "pass": true
+    },
+    {
+     "check": "1000 Hz tone: S of mel band 42 (largest weight at bin 64)",
+     "expected": "(A(N-1)/4)^2 / 32768^2 * (w[64] + (w[63] + w[65])/4) = 340.278 (+-0.1%)",
+     "measured": "340.467 (+0.0554%)",
+     "pass": true
+    },
+    {
+     "check": "peak mel band in every frame",
+     "expected": "42",
+     "measured": "[42]",
+     "pass": true
+    },
+    {
+     "check": "P' 1000 Hz tone, exact symmetric-Hann spectrum: S of band 42",
+     "expected": "340.463 (+-0.1%)",
+     "measured": "340.467 (+0.00114%)",
+     "pass": true,
+     "informative": true
+    },
+    {
+     "check": "stream frames of another mode during the run",
+     "expected": "0",
+     "measured": "0",
+     "pass": true
+    }
+   ],
+   "meta": {
+    "mode": 1,
+    "case": 2,
+    "frames": 32,
+    "pcm_samples": 16896,
+    "dropped_ms": 0,
+    "queue_peak": 128,
+    "sysclk_hz": 400000000,
+    "stream_on": 1,
+    "hop": 512,
+    "queue_size": 4096,
+    "out_mode": 4
+   },
+   "overall_pass": true
+  },
+  {
+   "case": "3: sine 1007.8125 Hz (bin 64.5), A=12000",
+   "mode": 0,
+   "stage": {
+    "frames": 32,
+    "mel_rel_err": 2.1300975137858214e-07,
+    "mel_zero_bands_exact": true,
+    "log_abs_err": 2.6504738048771515e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "pass": true
+   },
+   "e2e": {
+    "frames": 32,
+    "mel_norm_err": 9.882928688643766e-08,
+    "mel_band_rel_err": 1.7711084828478054e-05,
+    "bands_checked": 320,
+    "log_abs_err": 5.176541364448894e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "silent_frames": 0,
+    "pass": true
+   },
+   "checks": [
+    {
+     "check": "S1 stream mode 0: frames received / equal to the board's PCM",
+     "expected": "32 / 32",
+     "measured": "32 / 32",
+     "pass": true
+    },
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "audio dropped during the run",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    },
+    {
+     "check": "board PCM equals the generated signal",
+     "expected": "0 samples differ",
+     "measured": "0 differ",
+     "pass": true
+    },
+    {
+     "check": "stream frames of another mode during the run",
+     "expected": "0",
+     "measured": "0",
+     "pass": true
+    }
+   ],
+   "meta": {
+    "mode": 1,
+    "case": 3,
+    "frames": 32,
+    "pcm_samples": 16896,
+    "dropped_ms": 0,
+    "queue_peak": 208,
+    "sysclk_hz": 400000000,
+    "stream_on": 1,
+    "hop": 512,
+    "queue_size": 4096,
+    "out_mode": 0
+   },
+   "overall_pass": true
+  },
+  {
+   "case": "3: sine 1007.8125 Hz (bin 64.5), A=12000",
+   "mode": 1,
+   "stage": {
+    "frames": 32,
+    "mel_rel_err": 2.1300975137858214e-07,
+    "mel_zero_bands_exact": true,
+    "log_abs_err": 2.6504738048771515e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "pass": true
+   },
+   "e2e": {
+    "frames": 32,
+    "mel_norm_err": 9.882928688643766e-08,
+    "mel_band_rel_err": 1.7711084828478054e-05,
+    "bands_checked": 320,
+    "log_abs_err": 5.176541364448894e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "silent_frames": 0,
+    "pass": true
+   },
+   "checks": [
+    {
+     "check": "S1 stream mode 1: frames received / equal to the board's arrays",
+     "expected": "32 / 32",
+     "measured": "32 / 32",
+     "pass": true
+    },
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "audio dropped during the run",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    },
+    {
+     "check": "board PCM equals the generated signal",
+     "expected": "0 samples differ",
+     "measured": "0 differ",
+     "pass": true
+    },
+    {
+     "check": "stream frames of another mode during the run",
+     "expected": "0",
+     "measured": "0",
+     "pass": true
+    }
+   ],
+   "meta": {
+    "mode": 1,
+    "case": 3,
+    "frames": 32,
+    "pcm_samples": 16896,
+    "dropped_ms": 0,
+    "queue_peak": 384,
+    "sysclk_hz": 400000000,
+    "stream_on": 1,
+    "hop": 512,
+    "queue_size": 4096,
+    "out_mode": 1
+   },
+   "overall_pass": true
+  },
+  {
+   "case": "3: sine 1007.8125 Hz (bin 64.5), A=12000",
+   "mode": 2,
+   "stage": {
+    "frames": 32,
+    "mel_rel_err": 2.1300975137858214e-07,
+    "mel_zero_bands_exact": true,
+    "log_abs_err": 2.6504738048771515e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "pass": true
+   },
+   "e2e": {
+    "frames": 32,
+    "mel_norm_err": 9.882928688643766e-08,
+    "mel_band_rel_err": 1.7711084828478054e-05,
+    "bands_checked": 320,
+    "log_abs_err": 5.176541364448894e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "silent_frames": 0,
+    "pass": true
+   },
+   "checks": [
+    {
+     "check": "S1 stream mode 2: frames received / equal to the board's arrays",
+     "expected": "32 / 32",
+     "measured": "32 / 32",
+     "pass": true
+    },
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "audio dropped during the run",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    },
+    {
+     "check": "board PCM equals the generated signal",
+     "expected": "0 samples differ",
+     "measured": "0 differ",
+     "pass": true
+    },
+    {
+     "check": "stream frames of another mode during the run",
+     "expected": "0",
+     "measured": "0",
+     "pass": true
+    }
+   ],
+   "meta": {
+    "mode": 1,
+    "case": 3,
+    "frames": 32,
+    "pcm_samples": 16896,
+    "dropped_ms": 0,
+    "queue_peak": 384,
+    "sysclk_hz": 400000000,
+    "stream_on": 1,
+    "hop": 512,
+    "queue_size": 4096,
+    "out_mode": 2
+   },
+   "overall_pass": true
+  },
+  {
+   "case": "3: sine 1007.8125 Hz (bin 64.5), A=12000",
+   "mode": 3,
+   "stage": {
+    "frames": 32,
+    "mel_rel_err": 2.1300975137858214e-07,
+    "mel_zero_bands_exact": true,
+    "log_abs_err": 2.6504738048771515e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "pass": true
+   },
+   "e2e": {
+    "frames": 32,
+    "mel_norm_err": 9.882928688643766e-08,
+    "mel_band_rel_err": 1.7711084828478054e-05,
+    "bands_checked": 320,
+    "log_abs_err": 5.176541364448894e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "silent_frames": 0,
+    "pass": true
+   },
+   "checks": [
+    {
+     "check": "S1 stream mode 3: frames received / equal to the board's arrays",
+     "expected": "32 / 32",
+     "measured": "32 / 32",
+     "pass": true
+    },
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "audio dropped during the run",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    },
+    {
+     "check": "board PCM equals the generated signal",
+     "expected": "0 samples differ",
+     "measured": "0 differ",
+     "pass": true
+    },
+    {
+     "check": "stream frames of another mode during the run",
+     "expected": "0",
+     "measured": "0",
+     "pass": true
+    }
+   ],
+   "meta": {
+    "mode": 1,
+    "case": 3,
+    "frames": 32,
+    "pcm_samples": 16896,
+    "dropped_ms": 0,
+    "queue_peak": 128,
+    "sysclk_hz": 400000000,
+    "stream_on": 1,
+    "hop": 512,
+    "queue_size": 4096,
+    "out_mode": 3
+   },
+   "overall_pass": true
+  },
+  {
+   "case": "3: sine 1007.8125 Hz (bin 64.5), A=12000",
+   "mode": 4,
+   "stage": {
+    "frames": 32,
+    "mel_rel_err": 2.1300975137858214e-07,
+    "mel_zero_bands_exact": true,
+    "log_abs_err": 2.6504738048771515e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "pass": true
+   },
+   "e2e": {
+    "frames": 32,
+    "mel_norm_err": 9.882928688643766e-08,
+    "mel_band_rel_err": 1.7711084828478054e-05,
+    "bands_checked": 320,
+    "log_abs_err": 5.176541364448894e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "silent_frames": 0,
+    "pass": true
+   },
+   "checks": [
+    {
+     "check": "S1 stream mode 4: frames received / equal to the board's arrays",
+     "expected": "32 / 32",
+     "measured": "32 / 32",
+     "pass": true
+    },
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "audio dropped during the run",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    },
+    {
+     "check": "board PCM equals the generated signal",
+     "expected": "0 samples differ",
+     "measured": "0 differ",
+     "pass": true
+    },
+    {
+     "check": "stream frames of another mode during the run",
+     "expected": "0",
+     "measured": "0",
+     "pass": true
+    }
+   ],
+   "meta": {
+    "mode": 1,
+    "case": 3,
+    "frames": 32,
+    "pcm_samples": 16896,
+    "dropped_ms": 0,
+    "queue_peak": 128,
+    "sysclk_hz": 400000000,
+    "stream_on": 1,
+    "hop": 512,
+    "queue_size": 4096,
+    "out_mode": 4
+   },
+   "overall_pass": true
+  },
+  {
+   "case": "4: two tones 500 Hz A=8000 + 3000 Hz A=6000",
+   "mode": 0,
+   "stage": {
+    "frames": 32,
+    "mel_rel_err": 2.2183618676133544e-07,
+    "mel_zero_bands_exact": true,
+    "log_abs_err": 1.449113162799165e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "pass": true
+   },
+   "e2e": {
+    "frames": 32,
+    "mel_norm_err": 1.0129249067357889e-07,
+    "mel_band_rel_err": 1.1979349183789547e-07,
+    "bands_checked": 192,
+    "log_abs_err": 1.487376239950322e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "silent_frames": 0,
+    "pass": true
+   },
+   "checks": [
+    {
+     "check": "S1 stream mode 0: frames received / equal to the board's PCM",
+     "expected": "32 / 32",
+     "measured": "32 / 32",
+     "pass": true
+    },
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "audio dropped during the run",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    },
+    {
+     "check": "board PCM equals the generated signal",
+     "expected": "0 samples differ",
+     "measured": "0 differ",
+     "pass": true
+    },
+    {
+     "check": "500 Hz tone: S of mel band 20 (largest weight at bin 32)",
+     "expected": "(A(N-1)/4)^2 / 32768^2 * (w[32] + (w[31] + w[33])/4) = 132.632 (+-0.1%)",
+     "measured": "132.723 (+0.0685%)",
+     "pass": true
+    },
+    {
+     "check": "3000 Hz tone: S of mel band 87 (largest weight at bin 192)",
+     "expected": "(A(N-1)/4)^2 / 32768^2 * (w[192] + (w[191] + w[193])/4) = 31.0309 (+-0.1%)",
+     "measured": "31.0629 (+0.1034%)",
+     "pass": false
+    },
+    {
+     "check": "two largest mel peaks",
+     "expected": "[20, 87]",
+     "measured": "[20, 87]",
+     "pass": true
+    },
+    {
+     "check": "P' 500 Hz tone, exact symmetric-Hann spectrum: S of band 20",
+     "expected": "132.719 (+-0.1%)",
+     "measured": "132.723 (+0.00261%)",
+     "pass": true,
+     "informative": true
+    },
+    {
+     "check": "P' 3000 Hz tone, exact symmetric-Hann spectrum: S of band 87",
+     "expected": "31.0612 (+-0.1%)",
+     "measured": "31.0629 (+0.00568%)",
+     "pass": true,
+     "informative": true
+    },
+    {
+     "check": "stream frames of another mode during the run",
+     "expected": "0",
+     "measured": "0",
+     "pass": true
+    }
+   ],
+   "meta": {
+    "mode": 1,
+    "case": 4,
+    "frames": 32,
+    "pcm_samples": 16896,
+    "dropped_ms": 0,
+    "queue_peak": 208,
+    "sysclk_hz": 400000000,
+    "stream_on": 1,
+    "hop": 512,
+    "queue_size": 4096,
+    "out_mode": 0
+   },
+   "overall_pass": false
+  },
+  {
+   "case": "4: two tones 500 Hz A=8000 + 3000 Hz A=6000",
+   "mode": 1,
+   "stage": {
+    "frames": 32,
+    "mel_rel_err": 2.2183618676133544e-07,
+    "mel_zero_bands_exact": true,
+    "log_abs_err": 1.449113162799165e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "pass": true
+   },
+   "e2e": {
+    "frames": 32,
+    "mel_norm_err": 1.0129249067357889e-07,
+    "mel_band_rel_err": 1.1979349183789547e-07,
+    "bands_checked": 192,
+    "log_abs_err": 1.487376239950322e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "silent_frames": 0,
+    "pass": true
+   },
+   "checks": [
+    {
+     "check": "S1 stream mode 1: frames received / equal to the board's arrays",
+     "expected": "32 / 32",
+     "measured": "32 / 32",
+     "pass": true
+    },
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "audio dropped during the run",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    },
+    {
+     "check": "board PCM equals the generated signal",
+     "expected": "0 samples differ",
+     "measured": "0 differ",
+     "pass": true
+    },
+    {
+     "check": "500 Hz tone: S of mel band 20 (largest weight at bin 32)",
+     "expected": "(A(N-1)/4)^2 / 32768^2 * (w[32] + (w[31] + w[33])/4) = 132.632 (+-0.1%)",
+     "measured": "132.723 (+0.0685%)",
+     "pass": true
+    },
+    {
+     "check": "3000 Hz tone: S of mel band 87 (largest weight at bin 192)",
+     "expected": "(A(N-1)/4)^2 / 32768^2 * (w[192] + (w[191] + w[193])/4) = 31.0309 (+-0.1%)",
+     "measured": "31.0629 (+0.1034%)",
+     "pass": false
+    },
+    {
+     "check": "two largest mel peaks",
+     "expected": "[20, 87]",
+     "measured": "[20, 87]",
+     "pass": true
+    },
+    {
+     "check": "P' 500 Hz tone, exact symmetric-Hann spectrum: S of band 20",
+     "expected": "132.719 (+-0.1%)",
+     "measured": "132.723 (+0.00261%)",
+     "pass": true,
+     "informative": true
+    },
+    {
+     "check": "P' 3000 Hz tone, exact symmetric-Hann spectrum: S of band 87",
+     "expected": "31.0612 (+-0.1%)",
+     "measured": "31.0629 (+0.00568%)",
+     "pass": true,
+     "informative": true
+    },
+    {
+     "check": "stream frames of another mode during the run",
+     "expected": "0",
+     "measured": "0",
+     "pass": true
+    }
+   ],
+   "meta": {
+    "mode": 1,
+    "case": 4,
+    "frames": 32,
+    "pcm_samples": 16896,
+    "dropped_ms": 0,
+    "queue_peak": 384,
+    "sysclk_hz": 400000000,
+    "stream_on": 1,
+    "hop": 512,
+    "queue_size": 4096,
+    "out_mode": 1
+   },
+   "overall_pass": false
+  },
+  {
+   "case": "4: two tones 500 Hz A=8000 + 3000 Hz A=6000",
+   "mode": 2,
+   "stage": {
+    "frames": 32,
+    "mel_rel_err": 2.2183618676133544e-07,
+    "mel_zero_bands_exact": true,
+    "log_abs_err": 1.449113162799165e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "pass": true
+   },
+   "e2e": {
+    "frames": 32,
+    "mel_norm_err": 1.0129249067357889e-07,
+    "mel_band_rel_err": 1.1979349183789547e-07,
+    "bands_checked": 192,
+    "log_abs_err": 1.487376239950322e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "silent_frames": 0,
+    "pass": true
+   },
+   "checks": [
+    {
+     "check": "S1 stream mode 2: frames received / equal to the board's arrays",
+     "expected": "32 / 32",
+     "measured": "32 / 32",
+     "pass": true
+    },
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "audio dropped during the run",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    },
+    {
+     "check": "board PCM equals the generated signal",
+     "expected": "0 samples differ",
+     "measured": "0 differ",
+     "pass": true
+    },
+    {
+     "check": "500 Hz tone: S of mel band 20 (largest weight at bin 32)",
+     "expected": "(A(N-1)/4)^2 / 32768^2 * (w[32] + (w[31] + w[33])/4) = 132.632 (+-0.1%)",
+     "measured": "132.723 (+0.0685%)",
+     "pass": true
+    },
+    {
+     "check": "3000 Hz tone: S of mel band 87 (largest weight at bin 192)",
+     "expected": "(A(N-1)/4)^2 / 32768^2 * (w[192] + (w[191] + w[193])/4) = 31.0309 (+-0.1%)",
+     "measured": "31.0629 (+0.1034%)",
+     "pass": false
+    },
+    {
+     "check": "two largest mel peaks",
+     "expected": "[20, 87]",
+     "measured": "[20, 87]",
+     "pass": true
+    },
+    {
+     "check": "P' 500 Hz tone, exact symmetric-Hann spectrum: S of band 20",
+     "expected": "132.719 (+-0.1%)",
+     "measured": "132.723 (+0.00261%)",
+     "pass": true,
+     "informative": true
+    },
+    {
+     "check": "P' 3000 Hz tone, exact symmetric-Hann spectrum: S of band 87",
+     "expected": "31.0612 (+-0.1%)",
+     "measured": "31.0629 (+0.00568%)",
+     "pass": true,
+     "informative": true
+    },
+    {
+     "check": "stream frames of another mode during the run",
+     "expected": "0",
+     "measured": "0",
+     "pass": true
+    }
+   ],
+   "meta": {
+    "mode": 1,
+    "case": 4,
+    "frames": 32,
+    "pcm_samples": 16896,
+    "dropped_ms": 0,
+    "queue_peak": 384,
+    "sysclk_hz": 400000000,
+    "stream_on": 1,
+    "hop": 512,
+    "queue_size": 4096,
+    "out_mode": 2
+   },
+   "overall_pass": false
+  },
+  {
+   "case": "4: two tones 500 Hz A=8000 + 3000 Hz A=6000",
+   "mode": 3,
+   "stage": {
+    "frames": 32,
+    "mel_rel_err": 2.2183618676133544e-07,
+    "mel_zero_bands_exact": true,
+    "log_abs_err": 1.449113162799165e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "pass": true
+   },
+   "e2e": {
+    "frames": 32,
+    "mel_norm_err": 1.0129249067357889e-07,
+    "mel_band_rel_err": 1.1979349183789547e-07,
+    "bands_checked": 192,
+    "log_abs_err": 1.487376239950322e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "silent_frames": 0,
+    "pass": true
+   },
+   "checks": [
+    {
+     "check": "S1 stream mode 3: frames received / equal to the board's arrays",
+     "expected": "32 / 32",
+     "measured": "32 / 32",
+     "pass": true
+    },
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "audio dropped during the run",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    },
+    {
+     "check": "board PCM equals the generated signal",
+     "expected": "0 samples differ",
+     "measured": "0 differ",
+     "pass": true
+    },
+    {
+     "check": "500 Hz tone: S of mel band 20 (largest weight at bin 32)",
+     "expected": "(A(N-1)/4)^2 / 32768^2 * (w[32] + (w[31] + w[33])/4) = 132.632 (+-0.1%)",
+     "measured": "132.723 (+0.0685%)",
+     "pass": true
+    },
+    {
+     "check": "3000 Hz tone: S of mel band 87 (largest weight at bin 192)",
+     "expected": "(A(N-1)/4)^2 / 32768^2 * (w[192] + (w[191] + w[193])/4) = 31.0309 (+-0.1%)",
+     "measured": "31.0629 (+0.1034%)",
+     "pass": false
+    },
+    {
+     "check": "two largest mel peaks",
+     "expected": "[20, 87]",
+     "measured": "[20, 87]",
+     "pass": true
+    },
+    {
+     "check": "P' 500 Hz tone, exact symmetric-Hann spectrum: S of band 20",
+     "expected": "132.719 (+-0.1%)",
+     "measured": "132.723 (+0.00261%)",
+     "pass": true,
+     "informative": true
+    },
+    {
+     "check": "P' 3000 Hz tone, exact symmetric-Hann spectrum: S of band 87",
+     "expected": "31.0612 (+-0.1%)",
+     "measured": "31.0629 (+0.00568%)",
+     "pass": true,
+     "informative": true
+    },
+    {
+     "check": "stream frames of another mode during the run",
+     "expected": "0",
+     "measured": "0",
+     "pass": true
+    }
+   ],
+   "meta": {
+    "mode": 1,
+    "case": 4,
+    "frames": 32,
+    "pcm_samples": 16896,
+    "dropped_ms": 0,
+    "queue_peak": 128,
+    "sysclk_hz": 400000000,
+    "stream_on": 1,
+    "hop": 512,
+    "queue_size": 4096,
+    "out_mode": 3
+   },
+   "overall_pass": false
+  },
+  {
+   "case": "4: two tones 500 Hz A=8000 + 3000 Hz A=6000",
+   "mode": 4,
+   "stage": {
+    "frames": 32,
+    "mel_rel_err": 2.2183618676133544e-07,
+    "mel_zero_bands_exact": true,
+    "log_abs_err": 1.449113162799165e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "pass": true
+   },
+   "e2e": {
+    "frames": 32,
+    "mel_norm_err": 1.0129249067357889e-07,
+    "mel_band_rel_err": 1.1979349183789547e-07,
+    "bands_checked": 192,
+    "log_abs_err": 1.487376239950322e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "silent_frames": 0,
+    "pass": true
+   },
+   "checks": [
+    {
+     "check": "S1 stream mode 4: frames received / equal to the board's arrays",
+     "expected": "32 / 32",
+     "measured": "32 / 32",
+     "pass": true
+    },
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "audio dropped during the run",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    },
+    {
+     "check": "board PCM equals the generated signal",
+     "expected": "0 samples differ",
+     "measured": "0 differ",
+     "pass": true
+    },
+    {
+     "check": "500 Hz tone: S of mel band 20 (largest weight at bin 32)",
+     "expected": "(A(N-1)/4)^2 / 32768^2 * (w[32] + (w[31] + w[33])/4) = 132.632 (+-0.1%)",
+     "measured": "132.723 (+0.0685%)",
+     "pass": true
+    },
+    {
+     "check": "3000 Hz tone: S of mel band 87 (largest weight at bin 192)",
+     "expected": "(A(N-1)/4)^2 / 32768^2 * (w[192] + (w[191] + w[193])/4) = 31.0309 (+-0.1%)",
+     "measured": "31.0629 (+0.1034%)",
+     "pass": false
+    },
+    {
+     "check": "two largest mel peaks",
+     "expected": "[20, 87]",
+     "measured": "[20, 87]",
+     "pass": true
+    },
+    {
+     "check": "P' 500 Hz tone, exact symmetric-Hann spectrum: S of band 20",
+     "expected": "132.719 (+-0.1%)",
+     "measured": "132.723 (+0.00261%)",
+     "pass": true,
+     "informative": true
+    },
+    {
+     "check": "P' 3000 Hz tone, exact symmetric-Hann spectrum: S of band 87",
+     "expected": "31.0612 (+-0.1%)",
+     "measured": "31.0629 (+0.00568%)",
+     "pass": true,
+     "informative": true
+    },
+    {
+     "check": "stream frames of another mode during the run",
+     "expected": "0",
+     "measured": "0",
+     "pass": true
+    }
+   ],
+   "meta": {
+    "mode": 1,
+    "case": 4,
+    "frames": 32,
+    "pcm_samples": 16896,
+    "dropped_ms": 0,
+    "queue_peak": 128,
+    "sysclk_hz": 400000000,
+    "stream_on": 1,
+    "hop": 512,
+    "queue_size": 4096,
+    "out_mode": 4
+   },
+   "overall_pass": false
+  },
+  {
+   "case": "5: white noise, uniform +-8000",
+   "mode": 0,
+   "stage": {
+    "frames": 32,
+    "mel_rel_err": 2.433924761727674e-07,
+    "mel_zero_bands_exact": true,
+    "log_abs_err": 1.3332307735591797e-07,
+    "finite": true,
+    "log_min": 0.012035606428980827,
+    "pass": true
+   },
+   "e2e": {
+    "frames": 32,
+    "mel_norm_err": 3.2760656350382963e-07,
+    "mel_band_rel_err": 1.5311254383694093e-06,
+    "bands_checked": 4096,
+    "log_abs_err": 2.498652825755343e-07,
+    "finite": true,
+    "log_min": 0.012035606428980827,
+    "silent_frames": 0,
+    "pass": true
+   },
+   "checks": [
+    {
+     "check": "S1 stream mode 0: frames received / equal to the board's PCM",
+     "expected": "32 / 32",
+     "measured": "32 / 32",
+     "pass": true
+    },
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "audio dropped during the run",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    },
+    {
+     "check": "board PCM equals the generated signal",
+     "expected": "0 samples differ",
+     "measured": "0 differ",
+     "pass": true
+    },
+    {
+     "check": "noise: mean S per band / (var(x) * sum(win^2) * sum_k W[m,k]), mean over bands",
+     "expected": "1 (+-5%)",
+     "measured": "1.0181",
+     "pass": true
+    },
+    {
+     "check": "stream frames of another mode during the run",
+     "expected": "0",
+     "measured": "0",
+     "pass": true
+    }
+   ],
+   "meta": {
+    "mode": 1,
+    "case": 5,
+    "frames": 32,
+    "pcm_samples": 16896,
+    "dropped_ms": 0,
+    "queue_peak": 208,
+    "sysclk_hz": 400000000,
+    "stream_on": 1,
+    "hop": 512,
+    "queue_size": 4096,
+    "out_mode": 0
+   },
+   "overall_pass": true
+  },
+  {
+   "case": "5: white noise, uniform +-8000",
+   "mode": 1,
+   "stage": {
+    "frames": 32,
+    "mel_rel_err": 2.433924761727674e-07,
+    "mel_zero_bands_exact": true,
+    "log_abs_err": 1.3332307735591797e-07,
+    "finite": true,
+    "log_min": 0.012035606428980827,
+    "pass": true
+   },
+   "e2e": {
+    "frames": 32,
+    "mel_norm_err": 3.2760656350382963e-07,
+    "mel_band_rel_err": 1.5311254383694093e-06,
+    "bands_checked": 4096,
+    "log_abs_err": 2.498652825755343e-07,
+    "finite": true,
+    "log_min": 0.012035606428980827,
+    "silent_frames": 0,
+    "pass": true
+   },
+   "checks": [
+    {
+     "check": "S1 stream mode 1: frames received / equal to the board's arrays",
+     "expected": "32 / 32",
+     "measured": "32 / 32",
+     "pass": true
+    },
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "audio dropped during the run",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    },
+    {
+     "check": "board PCM equals the generated signal",
+     "expected": "0 samples differ",
+     "measured": "0 differ",
+     "pass": true
+    },
+    {
+     "check": "noise: mean S per band / (var(x) * sum(win^2) * sum_k W[m,k]), mean over bands",
+     "expected": "1 (+-5%)",
+     "measured": "1.0181",
+     "pass": true
+    },
+    {
+     "check": "stream frames of another mode during the run",
+     "expected": "0",
+     "measured": "0",
+     "pass": true
+    }
+   ],
+   "meta": {
+    "mode": 1,
+    "case": 5,
+    "frames": 32,
+    "pcm_samples": 16896,
+    "dropped_ms": 0,
+    "queue_peak": 384,
+    "sysclk_hz": 400000000,
+    "stream_on": 1,
+    "hop": 512,
+    "queue_size": 4096,
+    "out_mode": 1
+   },
+   "overall_pass": true
+  },
+  {
+   "case": "5: white noise, uniform +-8000",
+   "mode": 2,
+   "stage": {
+    "frames": 32,
+    "mel_rel_err": 2.433924761727674e-07,
+    "mel_zero_bands_exact": true,
+    "log_abs_err": 1.3332307735591797e-07,
+    "finite": true,
+    "log_min": 0.012035606428980827,
+    "pass": true
+   },
+   "e2e": {
+    "frames": 32,
+    "mel_norm_err": 3.2760656350382963e-07,
+    "mel_band_rel_err": 1.5311254383694093e-06,
+    "bands_checked": 4096,
+    "log_abs_err": 2.498652825755343e-07,
+    "finite": true,
+    "log_min": 0.012035606428980827,
+    "silent_frames": 0,
+    "pass": true
+   },
+   "checks": [
+    {
+     "check": "S1 stream mode 2: frames received / equal to the board's arrays",
+     "expected": "32 / 32",
+     "measured": "32 / 32",
+     "pass": true
+    },
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "audio dropped during the run",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    },
+    {
+     "check": "board PCM equals the generated signal",
+     "expected": "0 samples differ",
+     "measured": "0 differ",
+     "pass": true
+    },
+    {
+     "check": "noise: mean S per band / (var(x) * sum(win^2) * sum_k W[m,k]), mean over bands",
+     "expected": "1 (+-5%)",
+     "measured": "1.0181",
+     "pass": true
+    },
+    {
+     "check": "stream frames of another mode during the run",
+     "expected": "0",
+     "measured": "0",
+     "pass": true
+    }
+   ],
+   "meta": {
+    "mode": 1,
+    "case": 5,
+    "frames": 32,
+    "pcm_samples": 16896,
+    "dropped_ms": 0,
+    "queue_peak": 384,
+    "sysclk_hz": 400000000,
+    "stream_on": 1,
+    "hop": 512,
+    "queue_size": 4096,
+    "out_mode": 2
+   },
+   "overall_pass": true
+  },
+  {
+   "case": "5: white noise, uniform +-8000",
+   "mode": 3,
+   "stage": {
+    "frames": 32,
+    "mel_rel_err": 2.433924761727674e-07,
+    "mel_zero_bands_exact": true,
+    "log_abs_err": 1.3332307735591797e-07,
+    "finite": true,
+    "log_min": 0.012035606428980827,
+    "pass": true
+   },
+   "e2e": {
+    "frames": 32,
+    "mel_norm_err": 3.2760656350382963e-07,
+    "mel_band_rel_err": 1.5311254383694093e-06,
+    "bands_checked": 4096,
+    "log_abs_err": 2.498652825755343e-07,
+    "finite": true,
+    "log_min": 0.012035606428980827,
+    "silent_frames": 0,
+    "pass": true
+   },
+   "checks": [
+    {
+     "check": "S1 stream mode 3: frames received / equal to the board's arrays",
+     "expected": "32 / 32",
+     "measured": "32 / 32",
+     "pass": true
+    },
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "audio dropped during the run",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    },
+    {
+     "check": "board PCM equals the generated signal",
+     "expected": "0 samples differ",
+     "measured": "0 differ",
+     "pass": true
+    },
+    {
+     "check": "noise: mean S per band / (var(x) * sum(win^2) * sum_k W[m,k]), mean over bands",
+     "expected": "1 (+-5%)",
+     "measured": "1.0181",
+     "pass": true
+    },
+    {
+     "check": "stream frames of another mode during the run",
+     "expected": "0",
+     "measured": "0",
+     "pass": true
+    }
+   ],
+   "meta": {
+    "mode": 1,
+    "case": 5,
+    "frames": 32,
+    "pcm_samples": 16896,
+    "dropped_ms": 0,
+    "queue_peak": 128,
+    "sysclk_hz": 400000000,
+    "stream_on": 1,
+    "hop": 512,
+    "queue_size": 4096,
+    "out_mode": 3
+   },
+   "overall_pass": true
+  },
+  {
+   "case": "5: white noise, uniform +-8000",
+   "mode": 4,
+   "stage": {
+    "frames": 32,
+    "mel_rel_err": 2.433924761727674e-07,
+    "mel_zero_bands_exact": true,
+    "log_abs_err": 1.3332307735591797e-07,
+    "finite": true,
+    "log_min": 0.012035606428980827,
+    "pass": true
+   },
+   "e2e": {
+    "frames": 32,
+    "mel_norm_err": 3.2760656350382963e-07,
+    "mel_band_rel_err": 1.5311254383694093e-06,
+    "bands_checked": 4096,
+    "log_abs_err": 2.498652825755343e-07,
+    "finite": true,
+    "log_min": 0.012035606428980827,
+    "silent_frames": 0,
+    "pass": true
+   },
+   "checks": [
+    {
+     "check": "S1 stream mode 4: frames received / equal to the board's arrays",
+     "expected": "32 / 32",
+     "measured": "32 / 32",
+     "pass": true
+    },
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "audio dropped during the run",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    },
+    {
+     "check": "board PCM equals the generated signal",
+     "expected": "0 samples differ",
+     "measured": "0 differ",
+     "pass": true
+    },
+    {
+     "check": "noise: mean S per band / (var(x) * sum(win^2) * sum_k W[m,k]), mean over bands",
+     "expected": "1 (+-5%)",
+     "measured": "1.0181",
+     "pass": true
+    },
+    {
+     "check": "stream frames of another mode during the run",
+     "expected": "0",
+     "measured": "0",
+     "pass": true
+    }
+   ],
+   "meta": {
+    "mode": 1,
+    "case": 5,
+    "frames": 32,
+    "pcm_samples": 16896,
+    "dropped_ms": 0,
+    "queue_peak": 128,
+    "sysclk_hz": 400000000,
+    "stream_on": 1,
+    "hop": 512,
+    "queue_size": 4096,
+    "out_mode": 4
+   },
+   "overall_pass": true
+  },
+  {
+   "case": "6: full-scale sine 1000 Hz, A=32767",
+   "mode": 0,
+   "stage": {
+    "frames": 32,
+    "mel_rel_err": 1.484535657494522e-07,
+    "mel_zero_bands_exact": true,
+    "log_abs_err": 2.5084359478455553e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "pass": true
+   },
+   "e2e": {
+    "frames": 32,
+    "mel_norm_err": 1.067601294134472e-07,
+    "mel_band_rel_err": 1.3659123698356877e-07,
+    "bands_checked": 96,
+    "log_abs_err": 3.233095249299822e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "silent_frames": 0,
+    "pass": true
+   },
+   "checks": [
+    {
+     "check": "S1 stream mode 0: frames received / equal to the board's PCM",
+     "expected": "32 / 32",
+     "measured": "32 / 32",
+     "pass": true
+    },
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "audio dropped during the run",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    },
+    {
+     "check": "board PCM equals the generated signal",
+     "expected": "0 samples differ",
+     "measured": "0 differ",
+     "pass": true
+    },
+    {
+     "check": "1000 Hz tone: S of mel band 42 (largest weight at bin 64)",
+     "expected": "(A(N-1)/4)^2 / 32768^2 * (w[64] + (w[63] + w[65])/4) = 2537.14 (+-0.1%)",
+     "measured": "2538.54 (+0.0550%)",
+     "pass": true
+    },
+    {
+     "check": "peak mel band in every frame",
+     "expected": "42",
+     "measured": "[42]",
+     "pass": true
+    },
+    {
+     "check": "P' 1000 Hz tone, exact symmetric-Hann spectrum: S of band 42",
+     "expected": "2538.52 (+-0.1%)",
+     "measured": "2538.54 (+0.00071%)",
+     "pass": true,
+     "informative": true
+    },
+    {
+     "check": "stream frames of another mode during the run",
+     "expected": "0",
+     "measured": "0",
+     "pass": true
+    }
+   ],
+   "meta": {
+    "mode": 1,
+    "case": 6,
+    "frames": 32,
+    "pcm_samples": 16896,
+    "dropped_ms": 0,
+    "queue_peak": 208,
+    "sysclk_hz": 400000000,
+    "stream_on": 1,
+    "hop": 512,
+    "queue_size": 4096,
+    "out_mode": 0
+   },
+   "overall_pass": true
+  },
+  {
+   "case": "6: full-scale sine 1000 Hz, A=32767",
+   "mode": 1,
+   "stage": {
+    "frames": 32,
+    "mel_rel_err": 1.484535657494522e-07,
+    "mel_zero_bands_exact": true,
+    "log_abs_err": 2.5084359478455553e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "pass": true
+   },
+   "e2e": {
+    "frames": 32,
+    "mel_norm_err": 1.067601294134472e-07,
+    "mel_band_rel_err": 1.3659123698356877e-07,
+    "bands_checked": 96,
+    "log_abs_err": 3.233095249299822e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "silent_frames": 0,
+    "pass": true
+   },
+   "checks": [
+    {
+     "check": "S1 stream mode 1: frames received / equal to the board's arrays",
+     "expected": "32 / 32",
+     "measured": "32 / 32",
+     "pass": true
+    },
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "audio dropped during the run",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    },
+    {
+     "check": "board PCM equals the generated signal",
+     "expected": "0 samples differ",
+     "measured": "0 differ",
+     "pass": true
+    },
+    {
+     "check": "1000 Hz tone: S of mel band 42 (largest weight at bin 64)",
+     "expected": "(A(N-1)/4)^2 / 32768^2 * (w[64] + (w[63] + w[65])/4) = 2537.14 (+-0.1%)",
+     "measured": "2538.54 (+0.0550%)",
+     "pass": true
+    },
+    {
+     "check": "peak mel band in every frame",
+     "expected": "42",
+     "measured": "[42]",
+     "pass": true
+    },
+    {
+     "check": "P' 1000 Hz tone, exact symmetric-Hann spectrum: S of band 42",
+     "expected": "2538.52 (+-0.1%)",
+     "measured": "2538.54 (+0.00071%)",
+     "pass": true,
+     "informative": true
+    },
+    {
+     "check": "stream frames of another mode during the run",
+     "expected": "0",
+     "measured": "0",
+     "pass": true
+    }
+   ],
+   "meta": {
+    "mode": 1,
+    "case": 6,
+    "frames": 32,
+    "pcm_samples": 16896,
+    "dropped_ms": 0,
+    "queue_peak": 384,
+    "sysclk_hz": 400000000,
+    "stream_on": 1,
+    "hop": 512,
+    "queue_size": 4096,
+    "out_mode": 1
+   },
+   "overall_pass": true
+  },
+  {
+   "case": "6: full-scale sine 1000 Hz, A=32767",
+   "mode": 2,
+   "stage": {
+    "frames": 32,
+    "mel_rel_err": 1.484535657494522e-07,
+    "mel_zero_bands_exact": true,
+    "log_abs_err": 2.5084359478455553e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "pass": true
+   },
+   "e2e": {
+    "frames": 32,
+    "mel_norm_err": 1.067601294134472e-07,
+    "mel_band_rel_err": 1.3659123698356877e-07,
+    "bands_checked": 96,
+    "log_abs_err": 3.233095249299822e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "silent_frames": 0,
+    "pass": true
+   },
+   "checks": [
+    {
+     "check": "S1 stream mode 2: frames received / equal to the board's arrays",
+     "expected": "32 / 32",
+     "measured": "32 / 32",
+     "pass": true
+    },
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "audio dropped during the run",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    },
+    {
+     "check": "board PCM equals the generated signal",
+     "expected": "0 samples differ",
+     "measured": "0 differ",
+     "pass": true
+    },
+    {
+     "check": "1000 Hz tone: S of mel band 42 (largest weight at bin 64)",
+     "expected": "(A(N-1)/4)^2 / 32768^2 * (w[64] + (w[63] + w[65])/4) = 2537.14 (+-0.1%)",
+     "measured": "2538.54 (+0.0550%)",
+     "pass": true
+    },
+    {
+     "check": "peak mel band in every frame",
+     "expected": "42",
+     "measured": "[42]",
+     "pass": true
+    },
+    {
+     "check": "P' 1000 Hz tone, exact symmetric-Hann spectrum: S of band 42",
+     "expected": "2538.52 (+-0.1%)",
+     "measured": "2538.54 (+0.00071%)",
+     "pass": true,
+     "informative": true
+    },
+    {
+     "check": "stream frames of another mode during the run",
+     "expected": "0",
+     "measured": "0",
+     "pass": true
+    }
+   ],
+   "meta": {
+    "mode": 1,
+    "case": 6,
+    "frames": 32,
+    "pcm_samples": 16896,
+    "dropped_ms": 0,
+    "queue_peak": 384,
+    "sysclk_hz": 400000000,
+    "stream_on": 1,
+    "hop": 512,
+    "queue_size": 4096,
+    "out_mode": 2
+   },
+   "overall_pass": true
+  },
+  {
+   "case": "6: full-scale sine 1000 Hz, A=32767",
+   "mode": 3,
+   "stage": {
+    "frames": 32,
+    "mel_rel_err": 1.484535657494522e-07,
+    "mel_zero_bands_exact": true,
+    "log_abs_err": 2.5084359478455553e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "pass": true
+   },
+   "e2e": {
+    "frames": 32,
+    "mel_norm_err": 1.067601294134472e-07,
+    "mel_band_rel_err": 1.3659123698356877e-07,
+    "bands_checked": 96,
+    "log_abs_err": 3.233095249299822e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "silent_frames": 0,
+    "pass": true
+   },
+   "checks": [
+    {
+     "check": "S1 stream mode 3: frames received / equal to the board's arrays",
+     "expected": "32 / 32",
+     "measured": "32 / 32",
+     "pass": true
+    },
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "audio dropped during the run",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    },
+    {
+     "check": "board PCM equals the generated signal",
+     "expected": "0 samples differ",
+     "measured": "0 differ",
+     "pass": true
+    },
+    {
+     "check": "1000 Hz tone: S of mel band 42 (largest weight at bin 64)",
+     "expected": "(A(N-1)/4)^2 / 32768^2 * (w[64] + (w[63] + w[65])/4) = 2537.14 (+-0.1%)",
+     "measured": "2538.54 (+0.0550%)",
+     "pass": true
+    },
+    {
+     "check": "peak mel band in every frame",
+     "expected": "42",
+     "measured": "[42]",
+     "pass": true
+    },
+    {
+     "check": "P' 1000 Hz tone, exact symmetric-Hann spectrum: S of band 42",
+     "expected": "2538.52 (+-0.1%)",
+     "measured": "2538.54 (+0.00071%)",
+     "pass": true,
+     "informative": true
+    },
+    {
+     "check": "stream frames of another mode during the run",
+     "expected": "0",
+     "measured": "0",
+     "pass": true
+    }
+   ],
+   "meta": {
+    "mode": 1,
+    "case": 6,
+    "frames": 32,
+    "pcm_samples": 16896,
+    "dropped_ms": 0,
+    "queue_peak": 128,
+    "sysclk_hz": 400000000,
+    "stream_on": 1,
+    "hop": 512,
+    "queue_size": 4096,
+    "out_mode": 3
+   },
+   "overall_pass": true
+  },
+  {
+   "case": "6: full-scale sine 1000 Hz, A=32767",
+   "mode": 4,
+   "stage": {
+    "frames": 32,
+    "mel_rel_err": 1.484535657494522e-07,
+    "mel_zero_bands_exact": true,
+    "log_abs_err": 2.5084359478455553e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "pass": true
+   },
+   "e2e": {
+    "frames": 32,
+    "mel_norm_err": 1.067601294134472e-07,
+    "mel_band_rel_err": 1.3659123698356877e-07,
+    "bands_checked": 96,
+    "log_abs_err": 3.233095249299822e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "silent_frames": 0,
+    "pass": true
+   },
+   "checks": [
+    {
+     "check": "S1 stream mode 4: frames received / equal to the board's arrays",
+     "expected": "32 / 32",
+     "measured": "32 / 32",
+     "pass": true
+    },
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "audio dropped during the run",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    },
+    {
+     "check": "board PCM equals the generated signal",
+     "expected": "0 samples differ",
+     "measured": "0 differ",
+     "pass": true
+    },
+    {
+     "check": "1000 Hz tone: S of mel band 42 (largest weight at bin 64)",
+     "expected": "(A(N-1)/4)^2 / 32768^2 * (w[64] + (w[63] + w[65])/4) = 2537.14 (+-0.1%)",
+     "measured": "2538.54 (+0.0550%)",
+     "pass": true
+    },
+    {
+     "check": "peak mel band in every frame",
+     "expected": "42",
+     "measured": "[42]",
+     "pass": true
+    },
+    {
+     "check": "P' 1000 Hz tone, exact symmetric-Hann spectrum: S of band 42",
+     "expected": "2538.52 (+-0.1%)",
+     "measured": "2538.54 (+0.00071%)",
+     "pass": true,
+     "informative": true
+    },
+    {
+     "check": "stream frames of another mode during the run",
+     "expected": "0",
+     "measured": "0",
+     "pass": true
+    }
+   ],
+   "meta": {
+    "mode": 1,
+    "case": 6,
+    "frames": 32,
+    "pcm_samples": 16896,
+    "dropped_ms": 0,
+    "queue_peak": 128,
+    "sysclk_hz": 400000000,
+    "stream_on": 1,
+    "hop": 512,
+    "queue_size": 4096,
+    "out_mode": 4
+   },
+   "overall_pass": true
+  },
+  {
+   "case": "7: linear chirp 100 Hz -> 7900 Hz, A=10000",
+   "mode": 0,
+   "stage": {
+    "frames": 32,
+    "mel_rel_err": 2.899473368717383e-07,
+    "mel_zero_bands_exact": true,
+    "log_abs_err": 2.104774656785935e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "pass": true
+   },
+   "e2e": {
+    "frames": 32,
+    "mel_norm_err": 2.4105101379283674e-07,
+    "mel_band_rel_err": 4.984931205833153e-05,
+    "bands_checked": 373,
+    "log_abs_err": 6.309311542107565e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "silent_frames": 0,
+    "pass": true
+   },
+   "checks": [
+    {
+     "check": "S1 stream mode 0: frames received / equal to the board's PCM",
+     "expected": "32 / 32",
+     "measured": "32 / 32",
+     "pass": true
+    },
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "audio dropped during the run",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    },
+    {
+     "check": "board PCM equals the generated signal",
+     "expected": "0 samples differ",
+     "measured": "0 differ",
+     "pass": true
+    },
+    {
+     "check": "stream frames of another mode during the run",
+     "expected": "0",
+     "measured": "0",
+     "pass": true
+    }
+   ],
+   "meta": {
+    "mode": 1,
+    "case": 7,
+    "frames": 32,
+    "pcm_samples": 16896,
+    "dropped_ms": 0,
+    "queue_peak": 208,
+    "sysclk_hz": 400000000,
+    "stream_on": 1,
+    "hop": 512,
+    "queue_size": 4096,
+    "out_mode": 0
+   },
+   "overall_pass": true
+  },
+  {
+   "case": "7: linear chirp 100 Hz -> 7900 Hz, A=10000",
+   "mode": 1,
+   "stage": {
+    "frames": 32,
+    "mel_rel_err": 2.899473368717383e-07,
+    "mel_zero_bands_exact": true,
+    "log_abs_err": 2.104774656785935e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "pass": true
+   },
+   "e2e": {
+    "frames": 32,
+    "mel_norm_err": 2.4105101379283674e-07,
+    "mel_band_rel_err": 4.984931205833153e-05,
+    "bands_checked": 373,
+    "log_abs_err": 6.309311542107565e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "silent_frames": 0,
+    "pass": true
+   },
+   "checks": [
+    {
+     "check": "S1 stream mode 1: frames received / equal to the board's arrays",
+     "expected": "32 / 32",
+     "measured": "32 / 32",
+     "pass": true
+    },
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "audio dropped during the run",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    },
+    {
+     "check": "board PCM equals the generated signal",
+     "expected": "0 samples differ",
+     "measured": "0 differ",
+     "pass": true
+    },
+    {
+     "check": "stream frames of another mode during the run",
+     "expected": "0",
+     "measured": "0",
+     "pass": true
+    }
+   ],
+   "meta": {
+    "mode": 1,
+    "case": 7,
+    "frames": 32,
+    "pcm_samples": 16896,
+    "dropped_ms": 0,
+    "queue_peak": 384,
+    "sysclk_hz": 400000000,
+    "stream_on": 1,
+    "hop": 512,
+    "queue_size": 4096,
+    "out_mode": 1
+   },
+   "overall_pass": true
+  },
+  {
+   "case": "7: linear chirp 100 Hz -> 7900 Hz, A=10000",
+   "mode": 2,
+   "stage": {
+    "frames": 32,
+    "mel_rel_err": 2.899473368717383e-07,
+    "mel_zero_bands_exact": true,
+    "log_abs_err": 2.104774656785935e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "pass": true
+   },
+   "e2e": {
+    "frames": 32,
+    "mel_norm_err": 2.4105101379283674e-07,
+    "mel_band_rel_err": 4.984931205833153e-05,
+    "bands_checked": 373,
+    "log_abs_err": 6.309311542107565e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "silent_frames": 0,
+    "pass": true
+   },
+   "checks": [
+    {
+     "check": "S1 stream mode 2: frames received / equal to the board's arrays",
+     "expected": "32 / 32",
+     "measured": "32 / 32",
+     "pass": true
+    },
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "audio dropped during the run",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    },
+    {
+     "check": "board PCM equals the generated signal",
+     "expected": "0 samples differ",
+     "measured": "0 differ",
+     "pass": true
+    },
+    {
+     "check": "stream frames of another mode during the run",
+     "expected": "0",
+     "measured": "0",
+     "pass": true
+    }
+   ],
+   "meta": {
+    "mode": 1,
+    "case": 7,
+    "frames": 32,
+    "pcm_samples": 16896,
+    "dropped_ms": 0,
+    "queue_peak": 384,
+    "sysclk_hz": 400000000,
+    "stream_on": 1,
+    "hop": 512,
+    "queue_size": 4096,
+    "out_mode": 2
+   },
+   "overall_pass": true
+  },
+  {
+   "case": "7: linear chirp 100 Hz -> 7900 Hz, A=10000",
+   "mode": 3,
+   "stage": {
+    "frames": 32,
+    "mel_rel_err": 2.899473368717383e-07,
+    "mel_zero_bands_exact": true,
+    "log_abs_err": 2.104774656785935e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "pass": true
+   },
+   "e2e": {
+    "frames": 32,
+    "mel_norm_err": 2.4105101379283674e-07,
+    "mel_band_rel_err": 4.984931205833153e-05,
+    "bands_checked": 373,
+    "log_abs_err": 6.309311542107565e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "silent_frames": 0,
+    "pass": true
+   },
+   "checks": [
+    {
+     "check": "S1 stream mode 3: frames received / equal to the board's arrays",
+     "expected": "32 / 32",
+     "measured": "32 / 32",
+     "pass": true
+    },
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "audio dropped during the run",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    },
+    {
+     "check": "board PCM equals the generated signal",
+     "expected": "0 samples differ",
+     "measured": "0 differ",
+     "pass": true
+    },
+    {
+     "check": "stream frames of another mode during the run",
+     "expected": "0",
+     "measured": "0",
+     "pass": true
+    }
+   ],
+   "meta": {
+    "mode": 1,
+    "case": 7,
+    "frames": 32,
+    "pcm_samples": 16896,
+    "dropped_ms": 0,
+    "queue_peak": 128,
+    "sysclk_hz": 400000000,
+    "stream_on": 1,
+    "hop": 512,
+    "queue_size": 4096,
+    "out_mode": 3
+   },
+   "overall_pass": true
+  },
+  {
+   "case": "7: linear chirp 100 Hz -> 7900 Hz, A=10000",
+   "mode": 4,
+   "stage": {
+    "frames": 32,
+    "mel_rel_err": 2.899473368717383e-07,
+    "mel_zero_bands_exact": true,
+    "log_abs_err": 2.104774656785935e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "pass": true
+   },
+   "e2e": {
+    "frames": 32,
+    "mel_norm_err": 2.4105101379283674e-07,
+    "mel_band_rel_err": 4.984931205833153e-05,
+    "bands_checked": 373,
+    "log_abs_err": 6.309311542107565e-07,
+    "finite": true,
+    "log_min": 0.0,
+    "silent_frames": 0,
+    "pass": true
+   },
+   "checks": [
+    {
+     "check": "S1 stream mode 4: frames received / equal to the board's arrays",
+     "expected": "32 / 32",
+     "measured": "32 / 32",
+     "pass": true
+    },
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "audio dropped during the run",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    },
+    {
+     "check": "board PCM equals the generated signal",
+     "expected": "0 samples differ",
+     "measured": "0 differ",
+     "pass": true
+    },
+    {
+     "check": "stream frames of another mode during the run",
+     "expected": "0",
+     "measured": "0",
+     "pass": true
+    }
+   ],
+   "meta": {
+    "mode": 1,
+    "case": 7,
+    "frames": 32,
+    "pcm_samples": 16896,
+    "dropped_ms": 0,
+    "queue_peak": 128,
+    "sysclk_hz": 400000000,
+    "stream_on": 1,
+    "hop": 512,
+    "queue_size": 4096,
+    "out_mode": 4
+   },
+   "overall_pass": true
+  }
+ ],
+ "overall_pass": false,
+ "markdown": "Built with `STFT_TEST_MODE=1` (`fw.ps1 all -TestMode`). For each test signal and each output mode, one 32-frame burst through the real path (DMA callback \u2192 PCM queue \u2192 STFT \u2192 Mel + log \u2192 stream), streaming that mode. Stage = the board's Mel/log vs float64 from the board's own power; E2E = vs float64 from the board's PCM.\n\n| Signal | Mode | S1 stream (received / equal) | Stage: S rel. / ln | E2E: S norm. / band rel. / ln | Checks | Result |\n|---|---|---|---|---|---|---|\n| 0: silence | 0 | 32 / 32 | 0 / 0 | 0 / 0 / 0 | 6/6 | PASS |\n| 0: silence | 1 | 32 / 32 | 0 / 0 | 0 / 0 / 0 | 6/6 | PASS |\n| 0: silence | 2 | 32 / 32 | 0 / 0 | 0 / 0 / 0 | 6/6 | PASS |\n| 0: silence | 3 | 32 / 32 | 0 / 0 | 0 / 0 / 0 | 6/6 | PASS |\n| 0: silence | 4 | 32 / 32 | 0 / 0 | 0 / 0 / 0 | 6/6 | PASS |\n| 1: DC 8000 | 0 | 32 / 32 | 1.43e-07 / 1.10e-07 | 1.26e-08 / 1.26e-08 / 9.74e-08 | 5/5 | PASS |\n| 1: DC 8000 | 1 | 32 / 32 | 1.43e-07 / 1.10e-07 | 1.26e-08 / 1.26e-08 / 9.74e-08 | 5/5 | PASS |\n| 1: DC 8000 | 2 | 32 / 32 | 1.43e-07 / 1.10e-07 | 1.26e-08 / 1.26e-08 / 9.74e-08 | 5/5 | PASS |\n| 1: DC 8000 | 3 | 32 / 32 | 1.43e-07 / 1.10e-07 | 1.26e-08 / 1.26e-08 / 9.74e-08 | 5/5 | PASS |\n| 1: DC 8000 | 4 | 32 / 32 | 1.43e-07 / 1.10e-07 | 1.26e-08 / 1.26e-08 / 9.74e-08 | 5/5 | PASS |\n| 2: sine 1000 Hz (bin 64), A=12000 | 0 | 32 / 32 | 2.43e-07 / 1.83e-07 | 4.53e-08 / 9.04e-08 / 1.33e-07 | 7/7 | PASS |\n| 2: sine 1000 Hz (bin 64), A=12000 | 1 | 32 / 32 | 2.43e-07 / 1.83e-07 | 4.53e-08 / 9.04e-08 / 1.33e-07 | 7/7 | PASS |\n| 2: sine 1000 Hz (bin 64), A=12000 | 2 | 32 / 32 | 2.43e-07 / 1.83e-07 | 4.53e-08 / 9.04e-08 / 1.33e-07 | 7/7 | PASS |\n| 2: sine 1000 Hz (bin 64), A=12000 | 3 | 32 / 32 | 2.43e-07 / 1.83e-07 | 4.53e-08 / 9.04e-08 / 1.33e-07 | 7/7 | PASS |\n| 2: sine 1000 Hz (bin 64), A=12000 | 4 | 32 / 32 | 2.43e-07 / 1.83e-07 | 4.53e-08 / 9.04e-08 / 1.33e-07 | 7/7 | PASS |\n| 3: sine 1007.8125 Hz (bin 64.5), A=12000 | 0 | 32 / 32 | 2.13e-07 / 2.65e-07 | 9.88e-08 / 1.77e-05 / 5.18e-07 | 5/5 | PASS |\n| 3: sine 1007.8125 Hz (bin 64.5), A=12000 | 1 | 32 / 32 | 2.13e-07 / 2.65e-07 | 9.88e-08 / 1.77e-05 / 5.18e-07 | 5/5 | PASS |\n| 3: sine 1007.8125 Hz (bin 64.5), A=12000 | 2 | 32 / 32 | 2.13e-07 / 2.65e-07 | 9.88e-08 / 1.77e-05 / 5.18e-07 | 5/5 | PASS |\n| 3: sine 1007.8125 Hz (bin 64.5), A=12000 | 3 | 32 / 32 | 2.13e-07 / 2.65e-07 | 9.88e-08 / 1.77e-05 / 5.18e-07 | 5/5 | PASS |\n| 3: sine 1007.8125 Hz (bin 64.5), A=12000 | 4 | 32 / 32 | 2.13e-07 / 2.65e-07 | 9.88e-08 / 1.77e-05 / 5.18e-07 | 5/5 | PASS |\n| 4: two tones 500 Hz A=8000 + 3000 Hz A=6000 | 0 | 32 / 32 | 2.22e-07 / 1.45e-07 | 1.01e-07 / 1.20e-07 / 1.49e-07 | 7/8 | **FAIL** |\n| 4: two tones 500 Hz A=8000 + 3000 Hz A=6000 | 1 | 32 / 32 | 2.22e-07 / 1.45e-07 | 1.01e-07 / 1.20e-07 / 1.49e-07 | 7/8 | **FAIL** |\n| 4: two tones 500 Hz A=8000 + 3000 Hz A=6000 | 2 | 32 / 32 | 2.22e-07 / 1.45e-07 | 1.01e-07 / 1.20e-07 / 1.49e-07 | 7/8 | **FAIL** |\n| 4: two tones 500 Hz A=8000 + 3000 Hz A=6000 | 3 | 32 / 32 | 2.22e-07 / 1.45e-07 | 1.01e-07 / 1.20e-07 / 1.49e-07 | 7/8 | **FAIL** |\n| 4: two tones 500 Hz A=8000 + 3000 Hz A=6000 | 4 | 32 / 32 | 2.22e-07 / 1.45e-07 | 1.01e-07 / 1.20e-07 / 1.49e-07 | 7/8 | **FAIL** |\n| 5: white noise, uniform +-8000 | 0 | 32 / 32 | 2.43e-07 / 1.33e-07 | 3.28e-07 / 1.53e-06 / 2.50e-07 | 6/6 | PASS |\n| 5: white noise, uniform +-8000 | 1 | 32 / 32 | 2.43e-07 / 1.33e-07 | 3.28e-07 / 1.53e-06 / 2.50e-07 | 6/6 | PASS |\n| 5: white noise, uniform +-8000 | 2 | 32 / 32 | 2.43e-07 / 1.33e-07 | 3.28e-07 / 1.53e-06 / 2.50e-07 | 6/6 | PASS |\n| 5: white noise, uniform +-8000 | 3 | 32 / 32 | 2.43e-07 / 1.33e-07 | 3.28e-07 / 1.53e-06 / 2.50e-07 | 6/6 | PASS |\n| 5: white noise, uniform +-8000 | 4 | 32 / 32 | 2.43e-07 / 1.33e-07 | 3.28e-07 / 1.53e-06 / 2.50e-07 | 6/6 | PASS |\n| 6: full-scale sine 1000 Hz, A=32767 | 0 | 32 / 32 | 1.48e-07 / 2.51e-07 | 1.07e-07 / 1.37e-07 / 3.23e-07 | 7/7 | PASS |\n| 6: full-scale sine 1000 Hz, A=32767 | 1 | 32 / 32 | 1.48e-07 / 2.51e-07 | 1.07e-07 / 1.37e-07 / 3.23e-07 | 7/7 | PASS |\n| 6: full-scale sine 1000 Hz, A=32767 | 2 | 32 / 32 | 1.48e-07 / 2.51e-07 | 1.07e-07 / 1.37e-07 / 3.23e-07 | 7/7 | PASS |\n| 6: full-scale sine 1000 Hz, A=32767 | 3 | 32 / 32 | 1.48e-07 / 2.51e-07 | 1.07e-07 / 1.37e-07 / 3.23e-07 | 7/7 | PASS |\n| 6: full-scale sine 1000 Hz, A=32767 | 4 | 32 / 32 | 1.48e-07 / 2.51e-07 | 1.07e-07 / 1.37e-07 / 3.23e-07 | 7/7 | PASS |\n| 7: linear chirp 100 Hz -> 7900 Hz, A=10000 | 0 | 32 / 32 | 2.90e-07 / 2.10e-07 | 2.41e-07 / 4.98e-05 / 6.31e-07 | 5/5 | PASS |\n| 7: linear chirp 100 Hz -> 7900 Hz, A=10000 | 1 | 32 / 32 | 2.90e-07 / 2.10e-07 | 2.41e-07 / 4.98e-05 / 6.31e-07 | 5/5 | PASS |\n| 7: linear chirp 100 Hz -> 7900 Hz, A=10000 | 2 | 32 / 32 | 2.90e-07 / 2.10e-07 | 2.41e-07 / 4.98e-05 / 6.31e-07 | 5/5 | PASS |\n| 7: linear chirp 100 Hz -> 7900 Hz, A=10000 | 3 | 32 / 32 | 2.90e-07 / 2.10e-07 | 2.41e-07 / 4.98e-05 / 6.31e-07 | 5/5 | PASS |\n| 7: linear chirp 100 Hz -> 7900 Hz, A=10000 | 4 | 32 / 32 | 2.90e-07 / 2.10e-07 | 2.41e-07 / 4.98e-05 / 6.31e-07 | 5/5 | PASS |\n\nClosed-form and other checks on the board (mode-4 runs; the same in every mode):\n\n| Signal | Check | Expected | Measured | Result |\n|---|---|---|---|---|\n| 0 | frames produced | 32 | 32 | PASS |\n| 0 | audio dropped during the run | 0 ms | 0 ms | PASS |\n| 0 | board PCM equals the generated signal | 0 samples differ | 0 differ | PASS |\n| 0 | silence: S = 0 and ln(S + beta) = ln(beta) exactly | 0 and 0 | max S 0, log in [0, 0] | PASS |\n| 0 | stream frames of another mode during the run | 0 | 0 | PASS |\n| 1 | frames produced | 32 | 32 | PASS |\n| 1 | audio dropped during the run | 0 ms | 0 ms | PASS |\n| 1 | board PCM equals the generated signal | 0 samples differ | 0 differ | PASS |\n| 1 | stream frames of another mode during the run | 0 | 0 | PASS |\n| 2 | frames produced | 32 | 32 | PASS |\n| 2 | audio dropped during the run | 0 ms | 0 ms | PASS |\n| 2 | board PCM equals the generated signal | 0 samples differ | 0 differ | PASS |\n| 2 | 1000 Hz tone: S of mel band 42 (largest weight at bin 64) | (A(N-1)/4)^2 / 32768^2 * (w[64] + (w[63] + w[65])/4) = 340.278 (+-0.1%) | 340.467 (+0.0554%) | PASS |\n| 2 | peak mel band in every frame | 42 | [42] | PASS |\n| 2 | P' 1000 Hz tone, exact symmetric-Hann spectrum: S of band 42 (informative) | 340.463 (+-0.1%) | 340.467 (+0.00114%) | PASS |\n| 2 | stream frames of another mode during the run | 0 | 0 | PASS |\n| 3 | frames produced | 32 | 32 | PASS |\n| 3 | audio dropped during the run | 0 ms | 0 ms | PASS |\n| 3 | board PCM equals the generated signal | 0 samples differ | 0 differ | PASS |\n| 3 | stream frames of another mode during the run | 0 | 0 | PASS |\n| 4 | frames produced | 32 | 32 | PASS |\n| 4 | audio dropped during the run | 0 ms | 0 ms | PASS |\n| 4 | board PCM equals the generated signal | 0 samples differ | 0 differ | PASS |\n| 4 | 500 Hz tone: S of mel band 20 (largest weight at bin 32) | (A(N-1)/4)^2 / 32768^2 * (w[32] + (w[31] + w[33])/4) = 132.632 (+-0.1%) | 132.723 (+0.0685%) | PASS |\n| 4 | 3000 Hz tone: S of mel band 87 (largest weight at bin 192) | (A(N-1)/4)^2 / 32768^2 * (w[192] + (w[191] + w[193])/4) = 31.0309 (+-0.1%) | 31.0629 (+0.1034%) | **FAIL** |\n| 4 | two largest mel peaks | [20, 87] | [20, 87] | PASS |\n| 4 | P' 500 Hz tone, exact symmetric-Hann spectrum: S of band 20 (informative) | 132.719 (+-0.1%) | 132.723 (+0.00261%) | PASS |\n| 4 | P' 3000 Hz tone, exact symmetric-Hann spectrum: S of band 87 (informative) | 31.0612 (+-0.1%) | 31.0629 (+0.00568%) | PASS |\n| 4 | stream frames of another mode during the run | 0 | 0 | PASS |\n| 5 | frames produced | 32 | 32 | PASS |\n| 5 | audio dropped during the run | 0 ms | 0 ms | PASS |\n| 5 | board PCM equals the generated signal | 0 samples differ | 0 differ | PASS |\n| 5 | noise: mean S per band / (var(x) * sum(win^2) * sum_k W[m,k]), mean over bands | 1 (+-5%) | 1.0181 | PASS |\n| 5 | stream frames of another mode during the run | 0 | 0 | PASS |\n| 6 | frames produced | 32 | 32 | PASS |\n| 6 | audio dropped during the run | 0 ms | 0 ms | PASS |\n| 6 | board PCM equals the generated signal | 0 samples differ | 0 differ | PASS |\n| 6 | 1000 Hz tone: S of mel band 42 (largest weight at bin 64) | (A(N-1)/4)^2 / 32768^2 * (w[64] + (w[63] + w[65])/4) = 2537.14 (+-0.1%) | 2538.54 (+0.0550%) | PASS |\n| 6 | peak mel band in every frame | 42 | [42] | PASS |\n| 6 | P' 1000 Hz tone, exact symmetric-Hann spectrum: S of band 42 (informative) | 2538.52 (+-0.1%) | 2538.54 (+0.00071%) | PASS |\n| 6 | stream frames of another mode during the run | 0 | 0 | PASS |\n| 7 | frames produced | 32 | 32 | PASS |\n| 7 | audio dropped during the run | 0 ms | 0 ms | PASS |\n| 7 | board PCM equals the generated signal | 0 samples differ | 0 differ | PASS |\n| 7 | stream frames of another mode during the run | 0 | 0 | PASS |\n\n35 of 40 runs pass."
+}

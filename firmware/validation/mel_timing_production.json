@@ -1,0 +1,43 @@
+{
+ "meta": {
+  "port": "COM3",
+  "date": "2026-12-03 01:00:56",
+  "numpy": "2.5.4",
+  "librosa": "1.0.0",
+  "python": "3.13.15"
+ },
+ "results": [
+  {
+   "mode": 4,
+   "seconds": 70,
+   "reports": 34,
+   "frames_covered": 2176,
+   "stft_max_us": 2328,
+   "mel_max_us": 120,
+   "send_max_us": 5702,
+   "dropped_ms": 0,
+   "stream_frames": 2187,
+   "missing": 0,
+   "bad_checksums": 0,
+   "worst_sum_us": 8150,
+   "pass": true
+  },
+  {
+   "mode": 2,
+   "seconds": 70,
+   "reports": 35,
+   "frames_covered": 2240,
+   "stft_max_us": 2328,
+   "mel_max_us": 120,
+   "send_max_us": 22392,
+   "dropped_ms": 0,
+   "stream_frames": 2187,
+   "missing": 0,
+   "bad_checksums": 0,
+   "worst_sum_us": 24840,
+   "pass": true
+  }
+ ],
+ "overall_pass": true,
+ "markdown": "Cross-check on the **default** firmware (test mode off): 70 s of streaming per mode, worst values from the board's own `[stft]` lines (one per 64 frames).\n\n| Stream mode | Frames covered | Worst STFT | Worst Mel + log | Worst send | Sum of worsts | Dropped | Stream frames / missing / bad checksums | Result |\n|---|---|---|---|---|---|---|---|---|\n| 4 | 2176 | 2328 us | 120 us | 5702 us | 8150 us (< 32000) | 0 ms | 2187 / 0 / 0 | PASS |\n| 2 | 2240 | 2328 us | 120 us | 22392 us | 24840 us (< 32000) | 0 ms | 2187 / 0 / 0 | PASS |"
+}

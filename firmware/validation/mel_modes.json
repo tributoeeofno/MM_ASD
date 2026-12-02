@@ -1,0 +1,100 @@
+{
+ "meta": {
+  "port": "COM3",
+  "date": "2026-12-03 00:58:09",
+  "numpy": "2.5.4",
+  "librosa": "1.0.0",
+  "python": "3.13.15"
+ },
+ "modes": [
+  {
+   "mode": 0,
+   "reply": "[mode] 0 raw PCM: 512 x int16, newest hop of each frame (serial)",
+   "frames": 93,
+   "header_ok": 93,
+   "missing": 0,
+   "bad_checksums": 0,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "mode": 1,
+   "reply": "[mode] 1 STFT magnitude: 513 x float32, |X| (int16 scale) (serial)",
+   "frames": 93,
+   "header_ok": 93,
+   "missing": 0,
+   "bad_checksums": 0,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "mode": 2,
+   "reply": "[mode] 2 STFT power: 513 x float32, |X|^2 (int16 scale) (serial)",
+   "frames": 92,
+   "header_ok": 92,
+   "missing": 0,
+   "bad_checksums": 0,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "mode": 3,
+   "reply": "[mode] 3 Mel power: 128 x float32, S = W |X|^2 / 32768^2 (serial)",
+   "frames": 94,
+   "header_ok": 94,
+   "missing": 0,
+   "bad_checksums": 0,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "mode": 4,
+   "reply": "[mode] 4 log-Mel: 128 x float32, ln(S + beta) (serial)",
+   "frames": 94,
+   "header_ok": 94,
+   "missing": 0,
+   "bad_checksums": 0,
+   "finite": true,
+   "pass": true
+  }
+ ],
+ "switching": {
+  "order": [
+   4,
+   0,
+   1,
+   2,
+   3,
+   4,
+   0,
+   1,
+   4
+  ],
+  "expected": [
+   4,
+   0,
+   1,
+   2,
+   3,
+   4,
+   0,
+   1,
+   4
+  ],
+  "frames": 205,
+  "missing": 0,
+  "replies": [
+   "[mode] 0 raw PCM: 512 x int16, newest hop of each frame (serial)",
+   "[mode] 1 STFT magnitude: 513 x float32, |X| (int16 scale) (serial)",
+   "[mode] 2 STFT power: 513 x float32, |X|^2 (int16 scale) (serial)",
+   "[mode] 3 Mel power: 128 x float32, S = W |X|^2 / 32768^2 (serial)",
+   "[mode] 4 log-Mel: 128 x float32, ln(S + beta) (serial)",
+   "[mode] 0 raw PCM: 512 x int16, newest hop of each frame (serial)",
+   "[mode] 1 STFT magnitude: 513 x float32, |X| (int16 scale) (serial)",
+   "[mode] 4 log-Mel: 128 x float32, ln(S + beta) (serial)"
+  ],
+  "pass": true
+ },
+ "overall_pass": true,
+ "markdown": "Default firmware (`fw.ps1 all`, test mode off). Each mode selected with the serial command `M<n>`, then streamed for 3 s.\n\n| Mode | Board reply | Frames in 3 s | Header mode/format/length right | Missing counters | Bad checksums | Finite | Result |\n|---|---|---|---|---|---|---|---|\n| 0 | `[mode] 0 raw PCM: 512 x int16, newest hop of each frame (serial)` | 93 | 93 | 0 | 0 | True | PASS |\n| 1 | `[mode] 1 STFT magnitude: 513 x float32, |X| (int16 scale) (serial)` | 93 | 93 | 0 | 0 | True | PASS |\n| 2 | `[mode] 2 STFT power: 513 x float32, |X|^2 (int16 scale) (serial)` | 92 | 92 | 0 | 0 | True | PASS |\n| 3 | `[mode] 3 Mel power: 128 x float32, S = W |X|^2 / 32768^2 (serial)` | 94 | 94 | 0 | 0 | True | PASS |\n| 4 | `[mode] 4 log-Mel: 128 x float32, ln(S + beta) (serial)` | 94 | 94 | 0 | 0 | True | PASS |\n\nSwitching while streaming (commands M0, M1, M2, M3, M4, N, N, M4, ~0.7 s apart): modes in the stream [4, 0, 1, 2, 3, 4, 0, 1, 4] (expected [4, 0, 1, 2, 3, 4, 0, 1, 4]), 205 frames, 0 missing frame counters, 0 bad checksums \u2192 PASS.\n\nThe Wakeup button (same code path as `N`, plus debouncing) needs a person: not tested unattended."
+}

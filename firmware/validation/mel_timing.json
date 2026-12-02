@@ -1,0 +1,165 @@
+{
+ "meta": {
+  "port": "COM3",
+  "date": "2026-12-03 01:06:21",
+  "numpy": "2.5.4",
+  "librosa": "1.0.0",
+  "python": "3.13.15"
+ },
+ "results": [
+  {
+   "label": "T1",
+   "mode": 4,
+   "frames": 2048,
+   "stft_us": {
+    "mean": 2325.886379394531,
+    "p50": 2325.5075,
+    "p99": 2328.4203,
+    "max": 2329.36
+   },
+   "mel_us": {
+    "mean": 119.83689941406249,
+    "p50": 119.8325,
+    "p99": 120.29265000000001,
+    "max": 120.83
+   },
+   "send_us": {
+    "mean": 5702.095161132813,
+    "p50": 5702.09375,
+    "p99": 5702.341325,
+    "max": 5702.5
+   },
+   "feature_us": {
+    "mean": 2445.7232788085935,
+    "p50": 2445.36625,
+    "p99": 2448.29,
+    "max": 2449.42
+   },
+   "total_us": {
+    "mean": 8147.818439941406,
+    "p50": 8147.465,
+    "p99": 8150.3513250000005,
+    "max": 8151.5925
+   },
+   "worst_load_percent": 25.4737265625,
+   "queue_peak": 144,
+   "checks": [
+    {
+     "check": "frames timed",
+     "expected": ">= 1000",
+     "measured": "2048",
+     "pass": true
+    },
+    {
+     "check": "worst STFT + Mel + log",
+     "expected": "< 32000 us",
+     "measured": "2449 us",
+     "pass": true
+    },
+    {
+     "check": "worst STFT + Mel + log + send",
+     "expected": "< 32000 us",
+     "measured": "8152 us",
+     "pass": true
+    },
+    {
+     "check": "audio dropped",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    },
+    {
+     "check": "stream frames (mode 4) missing at the PC",
+     "expected": "0",
+     "measured": "0",
+     "pass": true
+    },
+    {
+     "check": "stream frames with bad checksum",
+     "expected": "0",
+     "measured": "0",
+     "pass": true
+    }
+   ],
+   "overall_pass": true
+  },
+  {
+   "label": "T2",
+   "mode": 2,
+   "frames": 2048,
+   "stft_us": {
+    "mean": 2325.802176513672,
+    "p50": 2325.4325,
+    "p99": 2328.3716249999998,
+    "max": 2328.775
+   },
+   "mel_us": {
+    "mean": 119.75315551757811,
+    "p50": 119.745,
+    "p99": 120.153825,
+    "max": 120.3775
+   },
+   "send_us": {
+    "mean": 22392.59150878906,
+    "p50": 22392.5875,
+    "p99": 22392.973825,
+    "max": 22393.1675
+   },
+   "feature_us": {
+    "mean": 2445.5553320312497,
+    "p50": 2445.20875,
+    "p99": 2448.125,
+    "max": 2448.5899999999997
+   },
+   "total_us": {
+    "mean": 24838.14684082031,
+    "p50": 24837.802499999998,
+    "p99": 24840.79015,
+    "max": 24841.565
+   },
+   "worst_load_percent": 77.629890625,
+   "queue_peak": 416,
+   "checks": [
+    {
+     "check": "frames timed",
+     "expected": ">= 1000",
+     "measured": "2048",
+     "pass": true
+    },
+    {
+     "check": "worst STFT + Mel + log",
+     "expected": "< 32000 us",
+     "measured": "2449 us",
+     "pass": true
+    },
+    {
+     "check": "worst STFT + Mel + log + send",
+     "expected": "< 32000 us",
+     "measured": "24842 us",
+     "pass": true
+    },
+    {
+     "check": "audio dropped",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    },
+    {
+     "check": "stream frames (mode 2) missing at the PC",
+     "expected": "0",
+     "measured": "0",
+     "pass": true
+    },
+    {
+     "check": "stream frames with bad checksum",
+     "expected": "0",
+     "measured": "0",
+     "pass": true
+    }
+   ],
+   "overall_pass": true
+  }
+ ],
+ "overall_pass": true,
+ "markdown": "DWT cycle counter at 400 MHz around every STFT call that completes a frame, every Mel + log call and every frame send; 2048 consecutive frames (65.5 s) per run, microphone input, test build (-O0).\n\n| Run | Stream mode | Check | Expected | Measured | Result |\n|---|---|---|---|---|---|\n| T1 | 4 | frames timed | >= 1000 | 2048 | PASS |\n| T1 | 4 | worst STFT + Mel + log | < 32000 us | 2449 us | PASS |\n| T1 | 4 | worst STFT + Mel + log + send | < 32000 us | 8152 us | PASS |\n| T1 | 4 | audio dropped | 0 ms | 0 ms | PASS |\n| T1 | 4 | stream frames (mode 4) missing at the PC | 0 | 0 | PASS |\n| T1 | 4 | stream frames with bad checksum | 0 | 0 | PASS |\n| T2 | 2 | frames timed | >= 1000 | 2048 | PASS |\n| T2 | 2 | worst STFT + Mel + log | < 32000 us | 2449 us | PASS |\n| T2 | 2 | worst STFT + Mel + log + send | < 32000 us | 24842 us | PASS |\n| T2 | 2 | audio dropped | 0 ms | 0 ms | PASS |\n| T2 | 2 | stream frames (mode 2) missing at the PC | 0 | 0 | PASS |\n| T2 | 2 | stream frames with bad checksum | 0 | 0 | PASS |\n\n| Run | Duration (us) | mean | p50 | p99 | max |\n|---|---|---|---|---|---|\n| T1 | STFT | 2325.9 | 2325.5 | 2328.4 | 2329.4 |\n| T1 | Mel + log | 119.8 | 119.8 | 120.3 | 120.8 |\n| T1 | send | 5702.1 | 5702.1 | 5702.3 | 5702.5 |\n| T1 | STFT + Mel + log + send | 8147.8 | 8147.5 | 8150.4 | 8151.6 |\n| T2 | STFT | 2325.8 | 2325.4 | 2328.4 | 2328.8 |\n| T2 | Mel + log | 119.8 | 119.7 | 120.2 | 120.4 |\n| T2 | send | 22392.6 | 22392.6 | 22393.0 | 22393.2 |\n| T2 | STFT + Mel + log + send | 24838.1 | 24837.8 | 24840.8 | 24841.6 |\n\nT1 (mode 4): worst case 25.5% of the 32 ms hop, queue peak 144 of 4096; T2 (mode 2): worst case 77.6% of the 32 ms hop, queue peak 416 of 4096."
+}
