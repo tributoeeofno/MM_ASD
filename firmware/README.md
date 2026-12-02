@@ -39,6 +39,29 @@ firmware/
 3. Build both projects (Debug configuration). The outputs are `STM32CubeIDE\CM7\Debug\BSP_CM7.elf` and `STM32CubeIDE\CM4\Debug\BSP_CM4.elf`. `Debug/` is ignored by Git.
 4. To run it on the board, connect the ST-LINK USB port and use the multi-core launch configuration `BSP_CM7.launch`. It downloads both the CM4 and CM7 images.
 
+## VS Code tasks and `tools/fw.ps1`
+
+If you open the **repository root** in VS Code, these tasks are available under *Terminal → Run Task* (`Ctrl+Shift+B` runs Build):
+
+| Task | What it does |
+|---|---|
+| Firmware: Build | `make` for CM7 and CM4, then converts both to `.hex` |
+| Firmware: Flash | Programs CM4 + CM7 over ST-LINK, verifies and resets |
+| Firmware: Build + Flash | Both, in that order |
+| Firmware: Serial monitor (ST-LINK COM) | Shows the board's `printf` output (finds the ST-LINK COM port automatically, 115200 8N1) |
+
+The tasks call `firmware/tools/fw.ps1`, which you can also run directly:
+
+```powershell
+.\firmware\tools\fw.ps1 build      # or: flash | all | monitor [-Port COM3]
+```
+
+The script finds the newest STM32CubeIDE under `C:\ST`. To use a different install, set `$env:STM32CUBEIDE_DIR` to the folder that contains `plugins`. If PowerShell refuses to run the script, use `powershell -ExecutionPolicy Bypass -File .\firmware\tools\fw.ps1 build`. Only one program can have the COM port open at a time, so stop the serial monitor before you use another terminal program on that port.
+
+## Serial log output
+
+The CM7 firmware sends `printf` output over USART1 (PA9/PA10), which is wired to the ST-LINK virtual COM port. Windows lists it as "STLink Virtual COM Port (COMx)". Settings: 115200 baud, 8N1, no flow control. At reset the board prints a banner with the build time and clock speeds, followed by `[main] ...` status lines. `printf` blocks while it sends, so never call it from an interrupt or audio DMA callback.
+
 ## Command-line build and flash
 
 This needs no CubeIDE GUI, but **CubeIDE must have built both projects once** (steps 1–3 above). That build writes the Makefiles into each `Debug\` folder, and `Debug\` is not in Git. Run the build again in CubeIDE whenever you add or remove source files, so the Makefiles stay current.
@@ -84,7 +107,7 @@ python tests\test_stft.py
 
 - Both cores (BSP_CM7 and BSP_CM4) compile and link without warnings.
 - **Runs on the board** (verified 2026-12-02). Both cores were flashed with STM32_Programmer_CLI, the LCD starts, and microphone → headphone playback works in the AudioRecord demo.
-- No serial logging yet. The ST-LINK virtual COM port (USART1) is the planned output.
+- Serial logging over the ST-LINK virtual COM port (USART1, 115200 8N1) works on the board.
 - The microphone → STFT handoff is **not implemented**. `stft.c` is compiled into CM7, but nothing calls it yet. The FFT must run from the main loop, not inside the 1 ms DMA callback.
 - The PCM sample signedness and channel order coming out of the PDM filter have **not been verified**.
 - The host STFT tests have not been run yet.

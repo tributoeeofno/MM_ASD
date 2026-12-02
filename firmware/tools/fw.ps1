@@ -1,0 +1,115 @@
+<#
+.SYNOPSIS
+  Build, flash and monitor the STM32H747I-DISCO firmware from the command line.
+
+.DESCRIPTION
+  Uses the GNU toolchain, make and STM32_Programmer_CLI bundled with STM32CubeIDE.
+  Nothing needs to be on PATH. The script looks for the newest CubeIDE installed
+  under C:\ST, or uses the folder in $env:STM32CUBEIDE_DIR if you set it (the folder
+  that contains 'plugins').
+
+  Prerequisite: CubeIDE has built BSP_CM7 and BSP_CM4 once, so that their Debug\
+  folders contain the generated Makefiles (see firmware\README.md).
+
+.EXAMPLE
+  .\firmware\tools\fw.ps1 build
+  .\firmware\tools\fw.ps1 flash
+  .\firmware\tools\fw.ps1 all          # build + flash
+  .\firmware\tools\fw.ps1 monitor      # print the board's printf output; Ctrl+C to stop
+  .\firmware\tools\fw.ps1 monitor -Port COM5
+#>
+param(
+  [Parameter(Position = 0, Mandatory = $true)]
+  [ValidateSet('build', 'flash', 'all', 'monitor')]
+  [string]$Action,
+
+  [string]$Port = '',
+  [int]$Baud = 115200
+)
+
+$ErrorActionPreference = 'Stop'
+$IdeProjects = Join-Path $PSScriptRoot '..\Projects\STM32H747I-DISCO\Examples\BSP\STM32CubeIDE' | Resolve-Path | ForEach-Object Path
+$Cores = @('CM7', 'CM4')
+
+function Find-CubeIde {
+  if ($env:STM32CUBEIDE_DIR) { return $env:STM32CUBEIDE_DIR }
+  $ide = Get-ChildItem 'C:\ST' -Directory -Filter 'STM32CubeIDE_*' -ErrorAction SilentlyContinue |
+         Sort-Object Name -Descending | Select-Object -First 1
+  if (-not $ide) { throw "STM32CubeIDE not found under C:\ST. Set STM32CUBEIDE_DIR to the folder that contains 'plugins'." }
+  return (Join-Path $ide.FullName 'STM32CubeIDE')
+}
+
+function Find-ToolDir([string]$pattern) {
+  $plugins = Join-Path (Find-CubeIde) 'plugins'
+  $dir = Get-ChildItem $plugins -Directory -Filter $pattern | Sort-Object Name -Descending | Select-Object -First 1
+  if (-not $dir) { throw "No CubeIDE plugin matching '$pattern' in $plugins" }
+  return (Join-Path $dir.FullName 'tools\bin')
+}
+
+function Use-Toolchain {
+  $gcc  = Find-ToolDir 'com.st.stm32cube.ide.mcu.externaltools.gnu-tools-for-stm32.*.win32_*'
+  $make = Find-ToolDir 'com.st.stm32cube.ide.mcu.externaltools.make.win32_*'
+  $env:Path = "$gcc;$make;$env:Path"
+}
+
+function Get-Programmer {
+  return (Join-Path (Find-ToolDir 'com.st.stm32cube.ide.mcu.externaltools.cubeprogrammer.win32_*') 'STM32_Programmer_CLI.exe')
+}
+
+function Invoke-Build {
+  Use-Toolchain
+  foreach ($core in $Cores) {
+    $debug = Join-Path $IdeProjects "$core\Debug"
+    if (-not (Test-Path (Join-Path $debug 'makefile'))) {
+      throw "$debug\makefile is missing. Build BSP_$core once in STM32CubeIDE first (see firmware\README.md)."
+    }
+    Write-Host "==> Building $core" -ForegroundColor Cyan
+    & make -j8 -C $debug all
+    if ($LASTEXITCODE -ne 0) { throw "make failed for $core (exit $LASTEXITCODE)" }
+
+    # .RAM_D3 is the RAM-only PDM DMA buffer at 0x38000000; the programmer cannot write it to flash.
+    & arm-none-eabi-objcopy -O ihex -R .RAM_D3 (Join-Path $debug "BSP_$core.elf") (Join-Path $debug "BSP_$core.hex")
+    if ($LASTEXITCODE -ne 0) { throw "objcopy failed for $core" }
+  }
+  & arm-none-eabi-size (Join-Path $IdeProjects 'CM7\Debug\BSP_CM7.elf') (Join-Path $IdeProjects 'CM4\Debug\BSP_CM4.elf')
+}
+
+function Invoke-Flash {
+  $hex7 = Join-Path $IdeProjects 'CM7\Debug\BSP_CM7.hex'
+  $hex4 = Join-Path $IdeProjects 'CM4\Debug\BSP_CM4.hex'
+  foreach ($h in $hex7, $hex4) { if (-not (Test-Path $h)) { throw "$h not found. Run the build first." } }
+  Write-Host '==> Flashing CM4 (0x08100000) and CM7 (0x08000000)' -ForegroundColor Cyan
+  # Always program both cores; each .hex carries its own bank address.
+  & (Get-Programmer) -c port=SWD mode=UR -w $hex4 -v -w $hex7 -v -rst
+  if ($LASTEXITCODE -ne 0) { throw "STM32_Programmer_CLI failed (exit $LASTEXITCODE). Is the board connected?" }
+}
+
+function Find-StlinkPort {
+  $dev = Get-CimInstance Win32_PnPEntity |
+         Where-Object { $_.Name -match 'STLink Virtual COM Port \((COM\d+)\)' } | Select-Object -First 1
+  if (-not $dev) { throw 'No ST-LINK virtual COM port found. Is the board connected? Or pass -Port COMx.' }
+  [void]($dev.Name -match '\((COM\d+)\)')
+  return $Matches[1]
+}
+
+function Invoke-Monitor {
+  if (-not $Port) { $Port = Find-StlinkPort }
+  $sp = New-Object System.IO.Ports.SerialPort $Port, $Baud, 'None', 8, 'One'
+  $sp.Open()
+  Write-Host "==> $Port @ $Baud 8N1. Press the board's RESET button to see the startup banner. Ctrl+C to stop." -ForegroundColor Cyan
+  try {
+    while ($true) {
+      $text = $sp.ReadExisting()
+      if ($text) { Write-Host -NoNewline $text }
+      Start-Sleep -Milliseconds 50
+    }
+  }
+  finally { $sp.Close() }
+}
+
+switch ($Action) {
+  'build'   { Invoke-Build }
+  'flash'   { Invoke-Flash }
+  'all'     { Invoke-Build; Invoke-Flash }
+  'monitor' { Invoke-Monitor }
+}

@@ -148,7 +148,7 @@ BSP_CM7.launch and BSP_CM4.launch used to set an ST-Link GDB server log path ins
 - Python/NumPy/C-host STFT tests remain unrun (tests\test_stft.py paths are now fixed for this layout).
 - Microphone-to-STFT PCM handoff, channel selection, ownership/queueing, and real-time budget are not implemented.
 - PCM signedness and channel order need confirmation.
-- No UART/printf logging yet. The ST-LINK virtual COM port (USART1, PA9/PA10) shows up on the host, e.g. as COM3.
+- printf logging to the ST-LINK virtual COM port is implemented: CM7 main.c, Log_Init(), USART1 PA9/PA10, 115200 8N1. It works on the board, and the host shows the port as "STLink Virtual COM Port (COM3)". Do not call printf from ISR/DMA callbacks, because it blocks.
 
 ## 9. Build, flash, and debug
 
