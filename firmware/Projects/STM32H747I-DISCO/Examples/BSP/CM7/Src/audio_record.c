@@ -20,6 +20,7 @@
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
 #include "stft.h"
+#include "mel.h"
 #include <math.h>
 
 /* STFT validation build. Off by default: the header below exists only in
@@ -87,19 +88,44 @@ static volatile uint32_t PcmQueueTail;                /* written only by the for
 static volatile uint32_t PcmQueueDropped;             /* 1 ms blocks lost because the queue was full */
 static void PcmBlock_Ready(const uint16_t *pcm);
 
-/* STFT running in the foreground, spectra streamed to the PC as binary frames
- * (format in Spectrum_Send; decoded by firmware/tools/spectro_view.py). */
+/* STFT and Mel + log stage running in the foreground on every frame; one stage's output is
+ * streamed to the PC as binary frames (format in Stream_Send; decoded by
+ * firmware/tools/board_link.py, shown by firmware/tools/spectro_view.py). */
 static STFT_Handle Stft;
+static MEL_Handle  Mel;
 static uint8_t SpectrumStreamOn;
 static void Spectrum_Reset(void);
 static void Spectrum_Pump(void);
+
+/* Output modes: what the stream carries. The whole pipeline runs in every mode. Changed by the
+ * serial command 'M' + '0'..'4' or 'N' (next), or by the Wakeup button (next), in the foreground. */
+enum { OUT_PCM = 0, OUT_STFT_MAG, OUT_STFT_POW, OUT_MEL, OUT_LOGMEL, OUT_MODES };
+#define OUT_MODE_DEFAULT  OUT_LOGMEL
+static const char *const OutModeName[OUT_MODES] =
+  { "raw PCM", "STFT magnitude", "STFT power", "Mel power", "log-Mel" };
+static const char *const OutModeDesc[OUT_MODES] =
+  { "512 x int16, newest hop of each frame",
+    "513 x float32, |X| (int16 scale)",
+    "513 x float32, |X|^2 (int16 scale)",
+    "128 x float32, S = W |X|^2 / 32768^2",
+    "128 x float32, ln(S + beta)" };
+static uint8_t OutMode = OUT_MODE_DEFAULT;
+static void OutMode_Set(uint8_t mode, const char *source);
+static void OutMode_ShowLcd(void);
+static void Button_Service(void);
+static int  Cmd_GetArg(void);
+
+/* The last STFT_FRAME_LENGTH samples pushed into the STFT, for mode 0. */
+static int16_t  PushHist[STFT_FRAME_LENGTH];
+static uint32_t PushTotal;                            /* samples pushed since Spectrum_Reset */
+static uint32_t SpectrumSeq;                          /* STFT frames since Spectrum_Reset (frame counter) */
 
 #if STFT_TEST_MODE
 /* Validation hooks (definitions at the end of this file). */
 static int16_t TestGen_Next(void);
 static void    Test_OnPush(const int16_t *pcm, uint32_t n);
 static void    Test_OnAvail(uint32_t avail);
-static void    Test_OnFrame(uint32_t stft_cycles);
+static void    Test_OnFrame(uint32_t stft_cycles, uint32_t mel_cycles);
 static void    Test_OnSend(uint32_t send_cycles);
 static void    Test_Command(void);
 static void    Test_Service(void);
@@ -107,13 +133,13 @@ static volatile uint8_t TestGenActive;
 #define PCM_SOURCE_SAMPLE(pcm, i)  (TestGenActive ? TestGen_Next() : (int16_t)(pcm)[2U*(i)])
 #define TEST_HOOK_PUSH(pcm, n)     Test_OnPush((pcm), (n))
 #define TEST_HOOK_AVAIL(avail)     Test_OnAvail(avail)
-#define TEST_HOOK_FRAME(cycles)    Test_OnFrame(cycles)
+#define TEST_HOOK_FRAME(stft, mel) Test_OnFrame((stft), (mel))
 #define TEST_HOOK_SEND(cycles)     Test_OnSend(cycles)
 #else
 #define PCM_SOURCE_SAMPLE(pcm, i)  ((int16_t)(pcm)[2U*(i)])
 #define TEST_HOOK_PUSH(pcm, n)
 #define TEST_HOOK_AVAIL(avail)
-#define TEST_HOOK_FRAME(cycles)
+#define TEST_HOOK_FRAME(stft, mel)
 #define TEST_HOOK_SEND(cycles)
 #endif
 
@@ -160,7 +186,8 @@ void AudioRecord_demo(void)
   UTIL_LCD_SetFont(&Font24);
   UTIL_LCD_DisplayStringAt(0, 0, (uint8_t *)"AUDIO RECORD SAI PDM EXAMPLE", CENTER_MODE);
   UTIL_LCD_SetFont(&Font16);
-  UTIL_LCD_DisplayStringAt(0, 24,  (uint8_t *)"Press User button for next menu", CENTER_MODE);
+  UTIL_LCD_DisplayStringAt(0, 24,  (uint8_t *)"Wakeup button: next output mode", CENTER_MODE);
+  UTIL_LCD_DisplayStringAt(0, 48,  (uint8_t *)"PC: M0..M4 set mode, N next, S/X stream", CENTER_MODE);
   /* Set the LCD Text Color */
   UTIL_LCD_DrawRect(10, 100, x_size - 20, y_size - 110, UTIL_LCD_COLOR_BLUE);
   UTIL_LCD_DrawRect(11, 101, x_size - 22, y_size - 112, UTIL_LCD_COLOR_BLUE);
@@ -215,14 +242,19 @@ void AudioRecord_demo(void)
 	  Error_Handler();
   }
 
-  /* STFT runs continuously from here. Serial commands from the PC:
-   * 'S' start streaming spectra, 'X' stop, 'C' PCM capture (same as joystick SEL). */
+  /* STFT + Mel + log run continuously from here. Serial commands from the PC:
+   * 'S' start streaming, 'X' stop, 'M' + '0'..'4' output mode, 'N' next mode, '?' status,
+   * 'C' PCM capture (same as joystick SEL). The Wakeup button selects the next mode. */
   Spectrum_Reset();
-  printf("[stft] running: %u-point frames, hop %u, %u bins. Send 'S' to stream, 'X' to stop, 'C' to capture PCM\r\n",
-         (unsigned)STFT_FRAME_LENGTH, (unsigned)STFT_HOP_LENGTH, (unsigned)STFT_POSITIVE_BINS);
-  UTIL_LCD_DisplayStringAt(0, 260, (uint8_t *)"STFT running; SEL: capture PCM", CENTER_MODE);
+  printf("[stft] running: %u-point frames, hop %u, %u bins, %s (%u filters, beta %lu/1000). "
+         "Send 'S' to stream, 'X' to stop, 'M'+'0'..'4' or 'N' for the output mode, '?' status, 'C' to capture PCM\r\n",
+         (unsigned)STFT_FRAME_LENGTH, (unsigned)STFT_HOP_LENGTH, (unsigned)STFT_POSITIVE_BINS,
+         Mel.fb->name, (unsigned)MEL_GetCount(&Mel), (unsigned long)(Mel.beta * 1000.0f + 0.5f));
+  UTIL_LCD_DisplayStringAt(0, 260, (uint8_t *)"STFT + Mel running; SEL: capture PCM", CENTER_MODE);
+  OutMode_Set(OutMode, "start");
 #if STFT_TEST_MODE
-  printf("[test] STFT_TEST_MODE build: 'T' + case '0'..'7' (test signal), 'M' (mic), 'H' (timing run)\r\n");
+  printf("[test] STFT_TEST_MODE build: 'T' + case '0'..'7' (test signal), 'M' (mic), 'H' (timing run); "
+         "records PCM, |X|, |X|^2, Mel, log-Mel and cycles\r\n");
   UTIL_LCD_DisplayStringAt(0, 290, (uint8_t *)"STFT_TEST_MODE build", CENTER_MODE);
 #endif
 
@@ -249,21 +281,126 @@ void AudioRecord_demo(void)
       SpectrumStreamOn = 0U;
       printf("[stft] streaming off\r\n");
     }
+    else if (cmd == 'M')
+    {
+      int arg = Cmd_GetArg();
+      if ((arg >= '0') && (arg < ('0' + (int)OUT_MODES)))
+      {
+        OutMode_Set((uint8_t)(arg - '0'), "serial");
+      }
+      else
+      {
+        printf("[mode] 'M' needs a digit 0..%u\r\n", (unsigned)(OUT_MODES - 1U));
+      }
+    }
+    else if (cmd == 'N')
+    {
+      OutMode_Set((uint8_t)((OutMode + 1U) % OUT_MODES), "serial");
+    }
+    else if (cmd == '?')
+    {
+      printf("[mode] %u %s: %s | streaming %s | frame %lu\r\n", (unsigned)OutMode, OutModeName[OutMode],
+             OutModeDesc[OutMode], SpectrumStreamOn ? "on" : "off", (unsigned long)SpectrumSeq);
+    }
     if ((cmd == 'C') || (BSP_JOY_GetState(JOY1, JOY_SEL) == (int32_t)JOY_SEL))
     {
       while (BSP_JOY_GetState(JOY1, JOY_SEL) == (int32_t)JOY_SEL) {}
       PcmCapture_Run();
       Spectrum_Reset(); /* the dump stalled the foreground: restart from fresh audio */
     }
-    if (CheckForUserInput() > 0)
+    /* The Wakeup button (EXTI sets ButtonState) used to leave the demo; it now selects the
+     * next output mode. The demo runs until reset. */
+    Button_Service();
+  }
+}
+
+/* After a command byte that takes an argument: wait up to 200 ms for the argument byte. */
+static int Cmd_GetArg(void)
+{
+  uint32_t t0 = HAL_GetTick();
+  int arg;
+
+  while ((arg = Log_GetChar()) < 0)
+  {
+    if ((HAL_GetTick() - t0) > 200U) { return -1; }
+  }
+  return arg;
+}
+
+static void OutMode_Set(uint8_t mode, const char *source)
+{
+  if (mode >= OUT_MODES)
+  {
+    return;
+  }
+  OutMode = mode;   /* takes effect from the next frame sent */
+  printf("[mode] %u %s: %s (%s)\r\n", (unsigned)mode, OutModeName[mode], OutModeDesc[mode], source);
+  OutMode_ShowLcd();
+}
+
+static void OutMode_ShowLcd(void)
+{
+  char line[48];
+  uint32_t x_size;
+
+  BSP_LCD_GetXSize(0, &x_size);
+  snprintf(line, sizeof(line), "Output mode %u: %s", (unsigned)OutMode, OutModeName[OutMode]);
+  UTIL_LCD_FillRect(12, 320, x_size - 24, 28, UTIL_LCD_COLOR_WHITE);
+  UTIL_LCD_SetFont(&Font24);
+  UTIL_LCD_SetTextColor(UTIL_LCD_COLOR_DARKBLUE);
+  UTIL_LCD_SetBackColor(UTIL_LCD_COLOR_WHITE);
+  UTIL_LCD_DisplayStringAt(0, 322, (uint8_t *)line, CENTER_MODE);
+  UTIL_LCD_SetFont(&Font16);
+  UTIL_LCD_SetTextColor(UTIL_LCD_COLOR_WHITE);
+  UTIL_LCD_SetBackColor(UTIL_LCD_COLOR_BLUE);
+}
+
+/* Wakeup button -> next output mode, debounced, in the foreground. The EXTI callback (main.c)
+ * only sets ButtonState on a rising edge (press). A press counts if the pin is still high
+ * BUTTON_DEBOUNCE_MS after the edge; further edges are ignored until the pin has been low for
+ * BUTTON_RELEASE_MS (release bounce). */
+#define BUTTON_DEBOUNCE_MS  20U
+#define BUTTON_RELEASE_MS   50U
+static void Button_Service(void)
+{
+  static uint8_t  pending, latched;
+  static uint32_t edge_tick, high_tick;
+  uint32_t now = HAL_GetTick();
+  int32_t  pressed;
+
+  if (ButtonState != 0U)
+  {
+    ButtonState = 0U;
+    if (pending == 0U)
     {
-      ButtonState = 0;
-      SpectrumStreamOn = 0U;
-      BSP_AUDIO_OUT_Stop(0);
-      BSP_AUDIO_OUT_DeInit(0);
-      BSP_AUDIO_IN_Stop(1);
-      BSP_AUDIO_IN_DeInit(1);
-      return;
+      pending = 1U;
+      edge_tick = now;
+    }
+  }
+  if ((pending == 0U) && (latched == 0U))
+  {
+    return;
+  }
+  pressed = BSP_PB_GetState(BUTTON_WAKEUP);
+  if ((pending != 0U) && ((now - edge_tick) >= BUTTON_DEBOUNCE_MS))
+  {
+    pending = 0U;
+    if ((latched == 0U) && (pressed != 0))
+    {
+      latched = 1U;
+      high_tick = now;
+      OutMode_Set((uint8_t)((OutMode + 1U) % OUT_MODES), "button");
+    }
+  }
+  if (latched != 0U)
+  {
+    if (pressed != 0)
+    {
+      high_tick = now;
+    }
+    else if ((now - high_tick) >= BUTTON_RELEASE_MS)
+    {
+      latched = 0U;
     }
   }
 }
@@ -387,25 +524,28 @@ static void PcmBlock_Ready(const uint16_t *pcm)
   PcmQueueHead = head + PCM_FRAMES_PER_CB;
 }
 
-/* Spectrum frame sent to the PC (little-endian), 527 bytes:
+/* Stream frame sent to the PC (little-endian):
  *   0  sync     A5 5A 53 46 ("\xA5\x5A" "SF"; 0xA5 never occurs in the text log)
- *   4  uint32   sequence number (STFT frames since Spectrum_Reset, starts at 1)
- *   8  uint16   bin count (513: 0 Hz .. 8 kHz in 15.625 Hz steps)
- *   10 uint8    format, 1 = uint8 per bin: dBFS = value/2 - 127.5 (0 = -127.5 dBFS or below)
- *   11 uint8    flags, reserved (0)
- *   12 uint8[513] bins
- *   525 uint16  checksum: sum of bytes 4..524, modulo 65536
- * 0 dBFS is the magnitude of a full-scale sine centred on a bin:
- * 32768 * sum(Hann window) / 2 = 32768 * 511.5 / 2. */
-#define SPECTRUM_SYNC_LEN    4U
-#define SPECTRUM_HDR_LEN     12U
-#define SPECTRUM_FRAME_LEN   (SPECTRUM_HDR_LEN + STFT_POSITIVE_BINS + 2U)
-#define SPECTRUM_FULL_SCALE  (32768.0f * 511.5f / 2.0f)
+ *   4  uint32   frame counter: STFT frames since Spectrum_Reset, starts at 1; the same counter in
+ *               every mode, so frames of different modes can be lined up
+ *   8  uint16   element count (512, 513 or 128)
+ *   10 uint8    format: 2 = int16, 3 = float32
+ *               (1 = uint8 dB per bin, the only format before output modes; no longer sent)
+ *   11 uint8    output mode 0..4 (this byte was "flags, reserved 0" in format 1)
+ *   12 payload  count elements of the format's size
+ *   .. uint16   checksum: sum of bytes 4 .. end of payload, modulo 65536
+ * Modes: 0 PCM = samples [512k, 512k + 512) of frame k (the newest hop; consecutive frames join
+ * into contiguous PCM), 1 |X|, 2 |X|^2 (int16 scale, unnormalised FFT), 3 Mel power
+ * S = W |X|^2 / 32768^2, 4 ln(S + beta). Parsers written for format 1 skip these frames. */
+#define STREAM_SYNC_LEN      4U
+#define STREAM_HDR_LEN       12U
+#define STREAM_FMT_INT16     2U
+#define STREAM_FMT_FLOAT32   3U
+#define STREAM_MAX_PAYLOAD   (STFT_POSITIVE_BINS * sizeof(float))
 #define SPECTRUM_STATS_EVERY 64U   /* about every 2 s */
 
-static uint8_t  SpectrumFrame[SPECTRUM_FRAME_LEN];
-static uint32_t SpectrumSeq;
-static uint32_t StatCount, StatStftMax, StatStftSum, StatTxMax, StatQueuePeak, StatDroppedLast;
+static uint8_t  StreamFrame[STREAM_HDR_LEN + STREAM_MAX_PAYLOAD + 2U] __attribute__((aligned(4)));
+static uint32_t StatCount, StatStftMax, StatStftSum, StatMelMax, StatMelSum, StatTxMax, StatQueuePeak, StatDroppedLast;
 
 static uint32_t Cycles_ToUs(uint32_t cycles)
 {
@@ -420,46 +560,77 @@ static void Spectrum_Reset(void)
   DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;
 
   STFT_Init(&Stft);
+  if (!MEL_Init(&Mel, &MEL_FB_SLANEY128, MEL_DEFAULT_BETA))
+  {
+    printf("[mel] MEL_Init failed\r\n");
+    Error_Handler();
+  }
   SpectrumSeq = 0U;
-  StatCount = StatStftMax = StatStftSum = StatTxMax = StatQueuePeak = 0U;
+  PushTotal = 0U;
+  StatCount = StatStftMax = StatStftSum = StatMelMax = StatMelSum = StatTxMax = StatQueuePeak = 0U;
   StatDroppedLast = PcmQueueDropped;
   PcmQueueTail = PcmQueueHead; /* discard audio queued while the foreground was busy */
 }
 
-static void Spectrum_Send(void)
+/* Send the current frame's output for OutMode (foreground, after STFT + Mel). */
+static void Stream_Send(void)
 {
-  const float *mag = STFT_GetMagnitude(&Stft);
-  uint32_t i, sum = 0U;
-  uint8_t *p = SpectrumFrame;
+  const uint8_t mode = OutMode;
+  uint8_t *p = StreamFrame;
+  uint8_t *d = &StreamFrame[STREAM_HDR_LEN];
+  const float *src = NULL;
+  uint32_t count, bytes, i, sum = 0U;
+  uint8_t fmt = STREAM_FMT_FLOAT32;
+
+  switch (mode)
+  {
+    case OUT_PCM:
+    {
+      const uint32_t start = SpectrumSeq * STFT_HOP_LENGTH;
+      for (i = 0U; i < STFT_HOP_LENGTH; i++)
+      {
+        const uint16_t s = (uint16_t)PushHist[(start + i) & (STFT_FRAME_LENGTH - 1U)];
+        d[2U*i]      = (uint8_t)s;
+        d[2U*i + 1U] = (uint8_t)(s >> 8);
+      }
+      count = STFT_HOP_LENGTH;
+      fmt = STREAM_FMT_INT16;
+      break;
+    }
+    case OUT_STFT_MAG: src = STFT_GetMagnitude(&Stft); count = STFT_POSITIVE_BINS; break;
+    case OUT_STFT_POW: src = STFT_GetPower(&Stft);     count = STFT_POSITIVE_BINS; break;
+    case OUT_MEL:      src = MEL_GetMel(&Mel);         count = MEL_GetCount(&Mel); break;
+    default:           src = MEL_GetLogMel(&Mel);      count = MEL_GetCount(&Mel); break;
+  }
+  if (src != NULL)
+  {
+    memcpy(d, src, count * sizeof(float));   /* the M7 is little-endian */
+    bytes = count * sizeof(float);
+  }
+  else
+  {
+    bytes = count * sizeof(int16_t);
+  }
 
   p[0] = 0xA5U; p[1] = 0x5AU; p[2] = 'S'; p[3] = 'F';
   p[4] = (uint8_t)SpectrumSeq;         p[5] = (uint8_t)(SpectrumSeq >> 8);
   p[6] = (uint8_t)(SpectrumSeq >> 16); p[7] = (uint8_t)(SpectrumSeq >> 24);
-  p[8] = (uint8_t)STFT_POSITIVE_BINS;  p[9] = (uint8_t)(STFT_POSITIVE_BINS >> 8);
-  p[10] = 1U;
-  p[11] = 0U;
-  for (i = 0U; i < STFT_POSITIVE_BINS; i++)
-  {
-    float q = 0.0f;
-    if (mag[i] > 0.0f)
-    {
-      q = 2.0f * (20.0f * log10f(mag[i] / SPECTRUM_FULL_SCALE) + 127.5f) + 0.5f;
-    }
-    p[SPECTRUM_HDR_LEN + i] = (q <= 0.0f) ? 0U : (q >= 255.0f) ? 255U : (uint8_t)q;
-  }
-  for (i = SPECTRUM_SYNC_LEN; i < SPECTRUM_HDR_LEN + STFT_POSITIVE_BINS; i++)
+  p[8] = (uint8_t)count;               p[9] = (uint8_t)(count >> 8);
+  p[10] = fmt;
+  p[11] = mode;
+  for (i = STREAM_SYNC_LEN; i < STREAM_HDR_LEN + bytes; i++)
   {
     sum += p[i];
   }
-  p[SPECTRUM_HDR_LEN + STFT_POSITIVE_BINS]      = (uint8_t)sum;
-  p[SPECTRUM_HDR_LEN + STFT_POSITIVE_BINS + 1U] = (uint8_t)(sum >> 8);
+  p[STREAM_HDR_LEN + bytes]      = (uint8_t)sum;
+  p[STREAM_HDR_LEN + bytes + 1U] = (uint8_t)(sum >> 8);
 
-  Log_Write(SpectrumFrame, SPECTRUM_FRAME_LEN);
+  Log_Write(StreamFrame, STREAM_HDR_LEN + bytes + 2U);
 }
 
 /**
-  * @brief  Foreground: move queued PCM into the STFT; on each new spectrum, send it
-  *         (if streaming) and keep timing statistics, printed every ~2 s.
+  * @brief  Foreground: move queued PCM into the STFT; on each frame run the Mel + log stage,
+  *         send the selected output (if streaming) and keep timing statistics (~every 2 s).
   */
 static void Spectrum_Pump(void)
 {
@@ -477,26 +648,37 @@ static void Spectrum_Pump(void)
   {
     uint32_t idx = tail & (PCM_QUEUE_SAMPLES - 1U);
     uint32_t n = avail;
-    uint32_t t0, dt;
+    uint32_t t0, dt, dm, i;
 
     if (n > (PCM_QUEUE_SAMPLES - idx)) { n = PCM_QUEUE_SAMPLES - idx; } /* contiguous part */
     if (n > STFT_MAX_INPUT_FRAMES)     { n = STFT_MAX_INPUT_FRAMES; }
+
+    for (i = 0U; i < n; i++)   /* copy of what enters the STFT, for mode 0 */
+    {
+      PushHist[(PushTotal + i) & (STFT_FRAME_LENGTH - 1U)] = PcmQueue[idx + i];
+    }
+    PushTotal += n;
 
     TEST_HOOK_PUSH(&PcmQueue[idx], n);
     t0 = DWT->CYCCNT;
     if (STFT_PushMono(&Stft, &PcmQueue[idx], n))
     {
       dt = DWT->CYCCNT - t0;
+      t0 = DWT->CYCCNT;
+      (void)MEL_Process(&Mel, STFT_GetPower(&Stft), STFT_POSITIVE_BINS);
+      dm = DWT->CYCCNT - t0;
       SpectrumSeq++;
       StatCount++;
       StatStftSum += dt;
+      StatMelSum += dm;
       if (dt > StatStftMax) { StatStftMax = dt; }
-      TEST_HOOK_FRAME(dt);
+      if (dm > StatMelMax)  { StatMelMax = dm; }
+      TEST_HOOK_FRAME(dt, dm);
 
       if (SpectrumStreamOn != 0U)
       {
         t0 = DWT->CYCCNT;
-        Spectrum_Send();
+        Stream_Send();
         dt = DWT->CYCCNT - t0;
         if (dt > StatTxMax) { StatTxMax = dt; }
         TEST_HOOK_SEND(dt);
@@ -505,14 +687,17 @@ static void Spectrum_Pump(void)
       if (StatCount >= SPECTRUM_STATS_EVERY)
       {
         uint32_t dropped = PcmQueueDropped;
-        printf("[stft] frame %lu | stft avg %lu us max %lu us | send max %lu us | queue peak %lu of %lu | dropped %lu ms\r\n",
+        printf("[stft] frame %lu | stft avg %lu us max %lu us | mel+log avg %lu us max %lu us | send max %lu us | "
+               "queue peak %lu of %lu | dropped %lu ms | mode %u\r\n",
                (unsigned long)SpectrumSeq,
                (unsigned long)Cycles_ToUs(StatStftSum / StatCount),
                (unsigned long)Cycles_ToUs(StatStftMax),
+               (unsigned long)Cycles_ToUs(StatMelSum / StatCount),
+               (unsigned long)Cycles_ToUs(StatMelMax),
                (unsigned long)Cycles_ToUs(StatTxMax),
                (unsigned long)StatQueuePeak, (unsigned long)PCM_QUEUE_SAMPLES,
-               (unsigned long)(dropped - StatDroppedLast));
-        StatCount = StatStftMax = StatStftSum = StatTxMax = StatQueuePeak = 0U;
+               (unsigned long)(dropped - StatDroppedLast), (unsigned)OutMode);
+        StatCount = StatStftMax = StatStftSum = StatMelMax = StatMelSum = StatTxMax = StatQueuePeak = 0U;
         StatDroppedLast = dropped;
       }
     }
@@ -618,9 +803,10 @@ static void PcmCapture_Run(void)
  * STFT validation (STFT_TEST_MODE builds only; firmware/tools/stft_board_check.py).
  *
  * A burst runs the normal path unchanged (DMA callback -> PcmQueue ->
- * Spectrum_Pump -> STFT_PushMono -> Spectrum_Send) and records, for
- * TEST_FRAMES frames: every sample pushed into the STFT, the float magnitude
- * and power of each frame, and the DWT cycles of each STFT call. The only
+ * Spectrum_Pump -> STFT_PushMono -> MEL_Process -> Stream_Send) and records, for
+ * TEST_FRAMES frames: every sample pushed into the STFT, the float magnitude,
+ * power, Mel and log-Mel of each frame, and the DWT cycles of each STFT and Mel
+ * call (also used by firmware/tools/mel_board_check.py). The only
  * change is the sample source: for a test signal the DMA callback queues
  * TestGen[] instead of microphone channel 0, at the same 16 kHz pace.
  * The records are then sent to the PC as binary blocks (Test_SendBlock).
@@ -634,14 +820,17 @@ static void PcmCapture_Run(void)
 #define TEST_CHUNK          32768U      /* Log_Write length is 16-bit */
 
 enum { TEST_IDLE = 0, TEST_BURST, TEST_TIMING };
-enum { TV_PCM = 1, TV_MAG, TV_POW, TV_CYCLES, TV_SEND_CYCLES, TV_META };
+enum { TV_PCM = 1, TV_MAG, TV_POW, TV_CYCLES, TV_SEND_CYCLES, TV_META, TV_MEL, TV_LOGMEL, TV_MEL_CYCLES };
 
 static int16_t  TestGen[TEST_SAMPLES];
 static volatile uint32_t TestGenPos;
 static int16_t  TestCapPcm[TEST_SAMPLES];
 static float    TestCapMag[TEST_FRAMES][STFT_POSITIVE_BINS];
 static float    TestCapPow[TEST_FRAMES][STFT_POSITIVE_BINS];
+static float    TestCapMel[TEST_FRAMES][MEL_MAX_FILTERS];
+static float    TestCapLogMel[TEST_FRAMES][MEL_MAX_FILTERS];
 static uint32_t TestCycles[TEST_TIMING_FRAMES];
+static uint32_t TestMelCycles[TEST_TIMING_FRAMES];
 static uint32_t TestSendCycles[TEST_TIMING_FRAMES];
 static uint32_t TestPcmCount, TestFrames, TestFramesWanted, TestQueuePeak, TestDroppedStart;
 static uint8_t  TestMode, TestDone, TestCase;
@@ -706,18 +895,21 @@ static void Test_OnAvail(uint32_t avail)
   if ((TestMode != TEST_IDLE) && (avail > TestQueuePeak)) { TestQueuePeak = avail; }
 }
 
-static void Test_OnFrame(uint32_t stft_cycles)
+static void Test_OnFrame(uint32_t stft_cycles, uint32_t mel_cycles)
 {
   if ((TestMode == TEST_IDLE) || (TestFrames >= TestFramesWanted))
   {
     return;
   }
   TestCycles[TestFrames] = stft_cycles;
+  TestMelCycles[TestFrames] = mel_cycles;
   TestSendCycles[TestFrames] = 0U;
   if (TestMode == TEST_BURST)
   {
     memcpy(TestCapMag[TestFrames], Stft.magnitude, sizeof(TestCapMag[0]));
     memcpy(TestCapPow[TestFrames], Stft.power, sizeof(TestCapPow[0]));
+    memcpy(TestCapMel[TestFrames], Mel.mel, sizeof(TestCapMel[0]));
+    memcpy(TestCapLogMel[TestFrames], Mel.log_mel, sizeof(TestCapLogMel[0]));
   }
   TestFrames++;
 }
@@ -811,7 +1003,7 @@ static void Test_Command(void)
 /* Foreground, after Spectrum_Pump: when a run is complete, send its records. */
 static void Test_Service(void)
 {
-  uint32_t meta[10];
+  uint32_t meta[11];
 
   if ((TestMode == TEST_IDLE) || (TestFrames < TestFramesWanted))
   {
@@ -832,6 +1024,7 @@ static void Test_Service(void)
   meta[7] = SpectrumStreamOn;
   meta[8] = STFT_HOP_LENGTH;
   meta[9] = PCM_QUEUE_SAMPLES;
+  meta[10] = OutMode;
   TestMode = TEST_IDLE;
 
   printf("[test] run done: %lu frames, %lu ms dropped, queue peak %lu; sending records\r\n",
@@ -842,8 +1035,11 @@ static void Test_Service(void)
     Test_SendBlock(TV_PCM, 0U, TestCapPcm, TestPcmCount*sizeof(int16_t));
     Test_SendBlock(TV_MAG, STFT_POSITIVE_BINS, TestCapMag, TestFrames*sizeof(TestCapMag[0]));
     Test_SendBlock(TV_POW, STFT_POSITIVE_BINS, TestCapPow, TestFrames*sizeof(TestCapPow[0]));
+    Test_SendBlock(TV_MEL, MEL_MAX_FILTERS, TestCapMel, TestFrames*sizeof(TestCapMel[0]));
+    Test_SendBlock(TV_LOGMEL, MEL_MAX_FILTERS, TestCapLogMel, TestFrames*sizeof(TestCapLogMel[0]));
   }
   Test_SendBlock(TV_CYCLES, 0U, TestCycles, TestFrames*sizeof(uint32_t));
+  Test_SendBlock(TV_MEL_CYCLES, 0U, TestMelCycles, TestFrames*sizeof(uint32_t));
   Test_SendBlock(TV_SEND_CYCLES, 0U, TestSendCycles, TestFrames*sizeof(uint32_t));
   printf("[test] records sent\r\n");
   Spectrum_Reset();               /* the dump stalled the foreground: restart from fresh audio */

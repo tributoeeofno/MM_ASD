@@ -419,5 +419,10 @@
 			<type>1</type>
 			<locationURI>PARENT-2-PROJECT_LOC/CM7/Src/stft.c</locationURI>
 		</link>
+			<link>
+			<name>Example/User/CM7/mel.c</name>
+			<type>1</type>
+			<locationURI>PARENT-2-PROJECT_LOC/CM7/Src/mel.c</locationURI>
+		</link>
 	</linkedResources>
 </projectDescription>

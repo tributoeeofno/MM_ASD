@@ -1,10 +1,15 @@
 """Serial link to the CM7 firmware: splits the COM port byte stream into text log
-lines, spectrum frames ("SF", Spectrum_Send in audio_record.c) and, in an
+lines, stream frames ("SF", Stream_Send in audio_record.c) and, in an
 STFT_TEST_MODE build, test record blocks ("TV", Test_SendBlock).
 
-    SF: A5 5A 'S' 'F' | u32 seq | u16 nbins | u8 format(1) | u8 flags | u8[nbins] | u16 checksum
+    SF: A5 5A 'S' 'F' | u32 frame counter | u16 count | u8 format | u8 mode | payload | u16 checksum
+        format 2 = int16, 3 = float32 (output modes 0..4, see MODES);
+        format 1 = uint8 dB per bin, mode byte 0 (firmware before output modes)
     TV: A5 5A 'T' 'V' | u8 kind | u8 case | u32 info | u32 length | payload | u16 checksum
 Checksums: sum of all bytes after the 4-byte sync up to the checksum, modulo 65536.
+
+Items: ("text", line), ("pf", counter, mode, array) for formats 2/3, ("sf", seq, codes) for
+format 1, ("tv", kind, case, info, payload).
 """
 import queue
 import struct
@@ -16,9 +21,19 @@ import numpy as np
 
 SF_SYNC = b"\xA5\x5ASF"
 TV_SYNC = b"\xA5\x5ATV"
-SF_HDR = struct.Struct("<4sIHBB")
+SF_HDR = struct.Struct("<4sIHBB")          # sync, counter, count, format, mode
+SF_FORMATS = {1: np.dtype(np.uint8), 2: np.dtype("<i2"), 3: np.dtype("<f4")}
 TV_HDR = struct.Struct("<4sBBII")
-TV_KINDS = {1: "pcm", 2: "mag", 3: "power", 4: "cycles", 5: "send_cycles", 6: "meta"}
+TV_KINDS = {1: "pcm", 2: "mag", 3: "power", 4: "cycles", 5: "send_cycles", 6: "meta",
+            7: "mel", 8: "logmel", 9: "mel_cycles"}
+# Output modes of the firmware (OutModeName / OutModeDesc in audio_record.c)
+MODES = {
+    0: {"name": "raw PCM", "format": 2, "count": 512, "units": "int16 samples (newest hop of each frame)"},
+    1: {"name": "STFT magnitude", "format": 3, "count": 513, "units": "|X|, int16 scale, unnormalised FFT"},
+    2: {"name": "STFT power", "format": 3, "count": 513, "units": "|X|^2, int16 scale, unnormalised FFT"},
+    3: {"name": "Mel power", "format": 3, "count": 128, "units": "S = W |X|^2 / 32768^2 (PCM in [-1, 1))"},
+    4: {"name": "log-Mel", "format": 3, "count": 128, "units": "ln(S + beta), beta = 1"},
+}
 FULL_SCALE = 32768 * 511.5 / 2            # SPECTRUM_FULL_SCALE: 0 dBFS
 DEFAULT_BAUD = 921600
 
@@ -36,6 +51,7 @@ class StreamParser:
         self.buf = bytearray()
         self.text = bytearray()
         self.bad_checksums = 0
+        self.frames_by_format = {}
 
     def feed(self, data):
         self.buf += data
@@ -55,21 +71,27 @@ class StreamParser:
             if sync == SF_SYNC:
                 if len(self.buf) < SF_HDR.size:
                     return out
-                _, seq, nbins, fmt, _ = SF_HDR.unpack_from(self.buf)
-                if nbins > 4096 or fmt != 1:
+                _, seq, count, fmt, mode = SF_HDR.unpack_from(self.buf)
+                if count > 4096 or fmt not in SF_FORMATS or (fmt != 1 and mode not in MODES):
                     del self.buf[:1]
                     continue
-                total = SF_HDR.size + nbins + 2
+                nbytes = count * SF_FORMATS[fmt].itemsize
+                total = SF_HDR.size + nbytes + 2
                 if len(self.buf) < total:
                     return out
-                body = bytes(self.buf[4:SF_HDR.size + nbins])
-                (cks,) = struct.unpack_from("<H", self.buf, SF_HDR.size + nbins)
+                body = bytes(self.buf[4:SF_HDR.size + nbytes])
+                (cks,) = struct.unpack_from("<H", self.buf, SF_HDR.size + nbytes)
                 if sum(body) & 0xFFFF != cks:
                     self.bad_checksums += 1
                     del self.buf[:1]
                     continue
                 self.text.clear()
-                out.append(("sf", seq, np.frombuffer(body[SF_HDR.size - 4:], dtype=np.uint8).copy()))
+                data = np.frombuffer(body[SF_HDR.size - 4:], dtype=SF_FORMATS[fmt]).copy()
+                if fmt == 1:
+                    out.append(("sf", seq, data))
+                else:
+                    self.frames_by_format[fmt] = self.frames_by_format.get(fmt, 0) + 1
+                    out.append(("pf", seq, mode, data))
                 del self.buf[:total]
             elif sync == TV_SYNC:
                 if len(self.buf) < TV_HDR.size:
@@ -156,12 +178,32 @@ class Board:
             t1 = time.time() + 1.5
             while time.time() < t1:
                 item = self.get(0.1)
-                if item and (item[0] == "sf" or (item[0] == "text" and item[1].startswith(("[stft]", "[test]")))):
+                if item and (item[0] in ("sf", "pf") or
+                             (item[0] == "text" and item[1].startswith(("[stft]", "[test]", "[mode]")))):
                     self.send(b"X")
                     time.sleep(0.3)
                     self.drain()
                     return True
         raise RuntimeError("the board did not start the STFT demo; is it flashed and connected?")
+
+    def set_mode(self, mode, timeout=2.0):
+        """Select output mode 0..4 ('M' + digit) and wait for the board's "[mode] N" reply.
+        Other items received meanwhile are put back in order after the reply."""
+        self.send(b"M" + str(int(mode)).encode())
+        t_end = time.time() + timeout
+        held = []
+        try:
+            while time.time() < t_end:
+                item = self.get(0.1)
+                if item is None:
+                    continue
+                if item[0] == "text" and item[1].startswith(f"[mode] {int(mode)} "):
+                    return item[1]
+                held.append(item)
+            raise RuntimeError(f"no reply to M{mode}; is the firmware built from mel-log-features?")
+        finally:
+            for it in held:
+                self.items.put(it)
 
     def close(self):
         try:
