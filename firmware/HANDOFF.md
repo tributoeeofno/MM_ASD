@@ -88,6 +88,13 @@ At 16 kHz, each PDM half/full callback covers 1 ms: 16 output sample frames per 
 
 The BSP's PDM conversion loops over channels and calls the prebuilt PDM_Filter() with output pointers offset by channel index. The intended PCM interface is two-channel 16-bit data. Measured on the board on 2026-12-02 (fw.ps1 capture, 1 s at 16 kHz): the PCM is **signed int16** (mean about 5, offset-binary reading 59x rougher), and **ch0 and ch1 are bit-identical** (16000 of 16000 frames). Both PDM byte lanes therefore carry the same bitstream, so in practice the input is mono. Use channel 0. Stereo or direction-of-arrival processing is not possible as configured. Whether the board has one microphone on PC1, or two that both drive the same clock edge, is unconfirmed: check UM2411 and the schematic.
 
+Evidence: the two 1 s captures this conclusion is based on are committed in firmware\captures (each a hex dump .txt from fw.ps1 capture plus the .wav that pcm_check.py made from it). Re-run the analysis with `python firmware\tools\pcm_check.py firmware\captures\<file>.txt --wav <somewhere else>.wav` (without --wav it overwrites the committed .wav).
+
+| Capture | Level (ch0 RMS, peak) | Signedness | ch0 == ch1 |
+|---|---|---|---|
+| pcm_20261202_192305 | -35.8 dBFS, peak 2251 | signed int16; offset-binary reading 58.7x rougher | 16000 of 16000 frames, correlation 1.000 at lag 0 |
+| pcm_20261202_193603 | -30.5 dBFS, peak 6831 | signed int16; offset-binary reading 33.2x rougher | 16000 of 16000 frames, correlation 1.000 at lag 0 |
+
 ## 5. STFT design and integration constraints
 
 - Constants in stft.h: frame/FFT length 1024, hop 512, positive bins 513, nominal sample rate 16000 Hz, maximum push 512 input frames/call.

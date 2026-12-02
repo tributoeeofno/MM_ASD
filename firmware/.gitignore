@@ -47,5 +47,14 @@ __pycache__/
 !*.a
 !*.lib
 
-# PCM captures from fw.ps1 capture (text dumps and WAVs)
-captures/
+# PCM captures from fw.ps1 capture (text dumps and WAVs). New captures stay
+# local; the two below are kept as evidence of the signed int16 / mono check
+# (see HANDOFF.md). The .wav negations also override the root *.wav rule.
+captures/*
+!captures/pcm_20261202_192305.txt
+!captures/pcm_20261202_192305.wav
+!captures/pcm_20261202_193603.txt
+!captures/pcm_20261202_193603.wav
+
+# CubeIDE rewrites this (env-hash) whenever the toolchain changes; machine-specific
+**/.settings/language.settings.xml
