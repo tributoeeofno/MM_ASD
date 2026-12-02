@@ -11,6 +11,7 @@ A project for detecting anomalous sounds in acoustic data.
 - `metadata/` — dataset and experiment metadata
 - `models/` — model artifacts (large generated files are ignored by Git)
 - `results/` — evaluation outputs and reports (generated files are ignored by Git)
+- `firmware/` — STM32H747I-DISCO firmware: microphone capture + STFT (see `firmware/README.md`)
 
 ## Getting started
 

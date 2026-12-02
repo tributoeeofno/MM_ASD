@@ -1,0 +1,18 @@
+# Text files: normalise to LF in the repository
+*.c   text
+*.h   text
+*.py  text
+*.md  text
+*.ld  text
+*.s   text
+
+# Eclipse / STM32CubeIDE project files: keep Windows line endings on checkout
+*.launch  text eol=crlf
+.project  text eol=crlf
+.cproject text eol=crlf
+
+# Binary files: never diff or convert
+*.a   binary
+*.lib binary
+*.pdf binary
+*.png binary

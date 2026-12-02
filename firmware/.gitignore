@@ -1,0 +1,48 @@
+# STM32CubeIDE / firmware ignore rules (scoped to firmware/)
+
+# Build configurations and output folders
+**/Debug/
+**/Release/
+build/
+
+# Build artifacts
+*.o
+*.d
+*.su
+*.cyclo
+*.elf
+*.bin
+*.hex
+*.map
+*.list
+*.srec
+*.size
+
+# Build logs (generated Makefiles live inside Debug/ and are ignored with it)
+*.log
+default.size.stdout
+
+# Eclipse / CubeIDE workspace state
+.metadata/
+RemoteSystemsTempFiles/
+*.launch.bak
+
+# Host STFT test build products
+tests/stft_host
+tests/stft_host.exe
+tests/*.pcm
+tests/*.f32
+__pycache__/
+
+# Always keep project definitions, linker scripts, startup code,
+# launch configs, IDE settings and prebuilt libraries
+!.project
+!.cproject
+!.mxproject
+!*.ioc
+!*.ld
+!*.s
+!*.launch
+!.settings/
+!*.a
+!*.lib
