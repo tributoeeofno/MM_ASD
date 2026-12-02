@@ -49,3 +49,6 @@ __pycache__/
 
 # PCM captures from fw.ps1 capture (text dumps and WAVs)
 captures/
+
+# CubeIDE rewrites this (env-hash) whenever the toolchain changes; machine-specific
+**/.settings/language.settings.xml
