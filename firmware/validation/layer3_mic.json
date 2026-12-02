@@ -1,0 +1,368 @@
+{
+ "meta": {
+  "port": "COM3",
+  "baud": 921600,
+  "numpy": "2.5.4",
+  "python": "3.13.15",
+  "date": "2026-12-02 23:11:01",
+  "tolerance": 0.0001,
+  "rel_floor_db": -60.0
+ },
+ "results": [
+  {
+   "burst": 1,
+   "pcm_rms": 479.79595179848684,
+   "frames": 32,
+   "mag_max_abs": 0.01641096774255857,
+   "mag_norm_err": 1.5557407972435784e-07,
+   "mag_bin_rel_err": 4.5644352350320564e-05,
+   "mag_bins_checked": 16346,
+   "power_max_abs": 3014.178186416626,
+   "power_norm_err": 3.4069287362607043e-07,
+   "power_bin_rel_err": 9.131949554152513e-05,
+   "power_bins_checked": 16346,
+   "silent_reference": false,
+   "pass": true,
+   "finite": true,
+   "stream_frames_expected": 32,
+   "stream_frames_received": 32,
+   "stream_missing": 0,
+   "stream_codes_equal_to_board_float": 16416,
+   "stream_codes_within_1_of_numpy": 16416,
+   "stream_codes_total": 16416,
+   "alignment_offset": 0,
+   "alignment_scores": {
+    "0": 1.2461738253139104e-07
+   },
+   "meta": {
+    "mode": 1,
+    "case": 77,
+    "frames": 32,
+    "pcm_samples": 16896,
+    "dropped_ms": 0,
+    "queue_peak": 128,
+    "sysclk_hz": 400000000,
+    "stream_on": 1,
+    "hop": 512,
+    "queue_size": 4096
+   },
+   "checks": [
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "best frame alignment (sample offset)",
+     "expected": "0",
+     "measured": "0",
+     "pass": true
+    },
+    {
+     "check": "audio dropped during the burst",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    },
+    {
+     "check": "dB stream frames received",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "dB stream codes = quantised board spectrum",
+     "expected": "all",
+     "measured": "16416/16416",
+     "pass": true
+    }
+   ],
+   "overall_pass": true
+  },
+  {
+   "burst": 2,
+   "pcm_rms": 447.2200518746548,
+   "frames": 32,
+   "mag_max_abs": 0.01198103345814161,
+   "mag_norm_err": 1.5225867017987643e-07,
+   "mag_bin_rel_err": 3.993180293670149e-05,
+   "mag_bins_checked": 16344,
+   "power_max_abs": 2566.261612892151,
+   "power_norm_err": 3.4564501132341606e-07,
+   "power_bin_rel_err": 7.991555430740927e-05,
+   "power_bins_checked": 16344,
+   "silent_reference": false,
+   "pass": true,
+   "finite": true,
+   "stream_frames_expected": 32,
+   "stream_frames_received": 32,
+   "stream_missing": 0,
+   "stream_codes_equal_to_board_float": 16416,
+   "stream_codes_within_1_of_numpy": 16416,
+   "stream_codes_total": 16416,
+   "alignment_offset": 0,
+   "alignment_scores": {
+    "0": 1.0168059153378244e-07
+   },
+   "meta": {
+    "mode": 1,
+    "case": 77,
+    "frames": 32,
+    "pcm_samples": 16896,
+    "dropped_ms": 0,
+    "queue_peak": 128,
+    "sysclk_hz": 400000000,
+    "stream_on": 1,
+    "hop": 512,
+    "queue_size": 4096
+   },
+   "checks": [
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "best frame alignment (sample offset)",
+     "expected": "0",
+     "measured": "0",
+     "pass": true
+    },
+    {
+     "check": "audio dropped during the burst",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    },
+    {
+     "check": "dB stream frames received",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "dB stream codes = quantised board spectrum",
+     "expected": "all",
+     "measured": "16416/16416",
+     "pass": true
+    }
+   ],
+   "overall_pass": true
+  },
+  {
+   "burst": 3,
+   "pcm_rms": 477.8843805555662,
+   "frames": 32,
+   "mag_max_abs": 0.01524306354986038,
+   "mag_norm_err": 2.0541648714457302e-07,
+   "mag_bin_rel_err": 9.030446920071514e-05,
+   "mag_bins_checked": 16342,
+   "power_max_abs": 2800.42409324646,
+   "power_norm_err": 3.9746584558664664e-07,
+   "power_bin_rel_err": 0.000180534834177033,
+   "power_bins_checked": 16342,
+   "silent_reference": false,
+   "pass": false,
+   "finite": true,
+   "stream_frames_expected": 32,
+   "stream_frames_received": 32,
+   "stream_missing": 0,
+   "stream_codes_equal_to_board_float": 16416,
+   "stream_codes_within_1_of_numpy": 16416,
+   "stream_codes_total": 16416,
+   "alignment_offset": 0,
+   "alignment_scores": {
+    "0": 9.273104199747501e-08
+   },
+   "meta": {
+    "mode": 1,
+    "case": 77,
+    "frames": 32,
+    "pcm_samples": 16896,
+    "dropped_ms": 0,
+    "queue_peak": 128,
+    "sysclk_hz": 400000000,
+    "stream_on": 1,
+    "hop": 512,
+    "queue_size": 4096
+   },
+   "checks": [
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "best frame alignment (sample offset)",
+     "expected": "0",
+     "measured": "0",
+     "pass": true
+    },
+    {
+     "check": "audio dropped during the burst",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    },
+    {
+     "check": "dB stream frames received",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "dB stream codes = quantised board spectrum",
+     "expected": "all",
+     "measured": "16416/16416",
+     "pass": true
+    }
+   ],
+   "overall_pass": false
+  },
+  {
+   "burst": 4,
+   "pcm_rms": 469.5705861667577,
+   "frames": 32,
+   "mag_max_abs": 0.014711869749589823,
+   "mag_norm_err": 1.9232965906221267e-07,
+   "mag_bin_rel_err": 3.899948163433145e-05,
+   "mag_bins_checked": 16321,
+   "power_max_abs": 2778.063789367676,
+   "power_norm_err": 2.9689108226018127e-07,
+   "power_bin_rel_err": 7.79769471639228e-05,
+   "power_bins_checked": 16321,
+   "silent_reference": false,
+   "pass": true,
+   "finite": true,
+   "stream_frames_expected": 32,
+   "stream_frames_received": 32,
+   "stream_missing": 0,
+   "stream_codes_equal_to_board_float": 16416,
+   "stream_codes_within_1_of_numpy": 16416,
+   "stream_codes_total": 16416,
+   "alignment_offset": 0,
+   "alignment_scores": {
+    "0": 1.2475446105173527e-07
+   },
+   "meta": {
+    "mode": 1,
+    "case": 77,
+    "frames": 32,
+    "pcm_samples": 16896,
+    "dropped_ms": 0,
+    "queue_peak": 128,
+    "sysclk_hz": 400000000,
+    "stream_on": 1,
+    "hop": 512,
+    "queue_size": 4096
+   },
+   "checks": [
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "best frame alignment (sample offset)",
+     "expected": "0",
+     "measured": "0",
+     "pass": true
+    },
+    {
+     "check": "audio dropped during the burst",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    },
+    {
+     "check": "dB stream frames received",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "dB stream codes = quantised board spectrum",
+     "expected": "all",
+     "measured": "16416/16416",
+     "pass": true
+    }
+   ],
+   "overall_pass": true
+  },
+  {
+   "burst": 5,
+   "pcm_rms": 448.7778853468834,
+   "frames": 32,
+   "mag_max_abs": 0.013114723144099116,
+   "mag_norm_err": 1.9842605792637198e-07,
+   "mag_bin_rel_err": 5.536774513542915e-05,
+   "mag_bins_checked": 16344,
+   "power_max_abs": 2496.7333965301514,
+   "power_norm_err": 3.6086525582453334e-07,
+   "power_bin_rel_err": 0.00011071076903440391,
+   "power_bins_checked": 16344,
+   "silent_reference": false,
+   "pass": false,
+   "finite": true,
+   "stream_frames_expected": 32,
+   "stream_frames_received": 32,
+   "stream_missing": 0,
+   "stream_codes_equal_to_board_float": 16416,
+   "stream_codes_within_1_of_numpy": 16416,
+   "stream_codes_total": 16416,
+   "alignment_offset": 0,
+   "alignment_scores": {
+    "0": 1.0998588482885225e-07
+   },
+   "meta": {
+    "mode": 1,
+    "case": 77,
+    "frames": 32,
+    "pcm_samples": 16896,
+    "dropped_ms": 0,
+    "queue_peak": 128,
+    "sysclk_hz": 400000000,
+    "stream_on": 1,
+    "hop": 512,
+    "queue_size": 4096
+   },
+   "checks": [
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "best frame alignment (sample offset)",
+     "expected": "0",
+     "measured": "0",
+     "pass": true
+    },
+    {
+     "check": "audio dropped during the burst",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    },
+    {
+     "check": "dB stream frames received",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "dB stream codes = quantised board spectrum",
+     "expected": "all",
+     "measured": "16416/16416",
+     "pass": true
+    }
+   ],
+   "overall_pass": false
+  }
+ ]
+}

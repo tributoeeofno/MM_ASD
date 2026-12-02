@@ -1,0 +1,39 @@
+﻿connected to COM3 @ 921600; starting stream (close the window to stop)
+[main] starting demo: AUDIO RECORD
+[stft] running: 1024-point frames, hop 512, 513 bins. Send 'S' to stream, 'X' to stop, 'C' to capture PCM
+[stft] streaming on
+[stft] frame 64 | stft avg 2317 us max 2321 us | send max 6010 us | queue peak 128 of 4096 | dropped 0 ms
+[stft] frame 128 | stft avg 2317 us max 2321 us | send max 6009 us | queue peak 144 of 4096 | dropped 0 ms
+[stft] frame 192 | stft avg 2316 us max 2319 us | send max 6009 us | queue peak 144 of 4096 | dropped 0 ms
+[stft] frame 256 | stft avg 2317 us max 2320 us | send max 6009 us | queue peak 144 of 4096 | dropped 0 ms
+[stft] frame 320 | stft avg 2317 us max 2319 us | send max 6009 us | queue peak 144 of 4096 | dropped 0 ms
+[stft] frame 384 | stft avg 2317 us max 2320 us | send max 6009 us | queue peak 144 of 4096 | dropped 0 ms
+[stft] frame 448 | stft avg 2317 us max 2321 us | send max 6009 us | queue peak 144 of 4096 | dropped 0 ms
+[stft] frame 512 | stft avg 2317 us max 2320 us | send max 6009 us | queue peak 144 of 4096 | dropped 0 ms
+[stft] frame 576 | stft avg 2317 us max 2321 us | send max 6009 us | queue peak 144 of 4096 | dropped 0 ms
+[stft] frame 640 | stft avg 2316 us max 2319 us | send max 6009 us | queue peak 144 of 4096 | dropped 0 ms
+[stft] frame 704 | stft avg 2317 us max 2320 us | send max 6010 us | queue peak 144 of 4096 | dropped 0 ms
+[stft] frame 768 | stft avg 2317 us max 2320 us | send max 6009 us | queue peak 144 of 4096 | dropped 0 ms
+[stft] frame 832 | stft avg 2316 us max 2319 us | send max 6009 us | queue peak 144 of 4096 | dropped 0 ms
+[stft] frame 896 | stft avg 2317 us max 2319 us | send max 6009 us | queue peak 144 of 4096 | dropped 0 ms
+[stft] frame 960 | stft avg 2317 us max 2320 us | send max 6009 us | queue peak 144 of 4096 | dropped 0 ms
+[stft] frame 1024 | stft avg 2316 us max 2320 us | send max 6010 us | queue peak 144 of 4096 | dropped 0 ms
+[stft] frame 1088 | stft avg 2317 us max 2322 us | send max 6009 us | queue peak 144 of 4096 | dropped 0 ms
+[stft] frame 1152 | stft avg 2316 us max 2319 us | send max 6009 us | queue peak 144 of 4096 | dropped 0 ms
+[stft] frame 1216 | stft avg 2317 us max 2320 us | send max 6009 us | queue peak 144 of 4096 | dropped 0 ms
+[stft] frame 1280 | stft avg 2317 us max 2320 us | send max 6009 us | queue peak 144 of 4096 | dropped 0 ms
+[stft] frame 1344 | stft avg 2316 us max 2320 us | send max 6010 us | queue peak 144 of 4096 | dropped 0 ms
+[stft] frame 1408 | stft avg 2317 us max 2320 us | send max 6009 us | queue peak 144 of 4096 | dropped 0 ms
+[stft] frame 1472 | stft avg 2317 us max 2321 us | send max 6010 us | queue peak 144 of 4096 | dropped 0 ms
+[stft] frame 1536 | stft avg 2317 us max 2319 us | send max 6009 us | queue peak 144 of 4096 | dropped 0 ms
+[stft] frame 1600 | stft avg 2317 us max 2320 us | send max 6009 us | queue peak 144 of 4096 | dropped 0 ms
+[stft] frame 1664 | stft avg 2316 us max 2319 us | send max 6010 us | queue peak 144 of 4096 | dropped 0 ms
+[stft] frame 1728 | stft avg 2317 us max 2319 us | send max 6009 us | queue peak 144 of 4096 | dropped 0 ms
+[stft] frame 1792 | stft avg 2317 us max 2321 us | send max 6009 us | queue peak 144 of 4096 | dropped 0 ms
+[stft] frame 1856 | stft avg 2316 us max 2319 us | send max 6009 us | queue peak 144 of 4096 | dropped 0 ms
+[stft] frame 1920 | stft avg 2317 us max 2321 us | send max 6009 us | queue peak 144 of 4096 | dropped 0 ms
+[stft] frame 1984 | stft avg 2316 us max 2320 us | send max 6010 us | queue peak 144 of 4096 | dropped 0 ms
+[stft] frame 2048 | stft avg 2316 us max 2319 us | send max 6009 us | queue peak 144 of 4096 | dropped 0 ms
+[stft] frame 2112 | stft avg 2317 us max 2321 us | send max 6009 us | queue peak 144 of 4096 | dropped 0 ms
+frames 2137, about 31.2/s (expected 31.25), missing 0, bad checksums 0
+last frame: median -70.0 dBFS, peak -41.5 dBFS at 203 Hz

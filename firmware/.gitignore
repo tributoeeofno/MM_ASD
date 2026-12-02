@@ -58,3 +58,8 @@ captures/*
 
 # CubeIDE rewrites this (env-hash) whenever the toolchain changes; machine-specific
 **/.settings/language.settings.xml
+
+# STFT validation evidence (firmware/validation): keep the raw board data and
+# per-bin errors, which the root *.npz rule would otherwise ignore.
+!validation/*.npz
+!validation/raw/*.npz

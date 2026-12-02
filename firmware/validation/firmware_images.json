@@ -1,0 +1,22 @@
+{
+ "note": "Firmware the validation ran on. The source blobs are what `git hash-object` gives for the files at test time; the commit that adds this file contains exactly these blobs. stft.c is unchanged from main (e3033d5).",
+ "base_commit": "e3033d5",
+ "stft_c_blob": "65afbe801c79e9f317efc558521d4c4be3ebbb00",
+ "audio_record_c_blob": "66032bf6d79e13eb601d7950851c363d4128daee",
+ "test_mode_image": {
+  "used_for": "layers 2, 3 and 5 (STFT_TEST_MODE=1, fw.ps1 all -TestMode)",
+  "BSP_CM7.hex_sha256": "706a43499c34032e8267d849dfdc9ee82296f1068b27dc844e36477dfa017bc9",
+  "text_data_bss_bytes": [142576, 2132, 337376]
+ },
+ "production_image": {
+  "used_for": "layer 4 and the production timing log (flag off, fw.ps1 all)",
+  "BSP_CM7.hex_sha256": "42c5357d478ad4188076dec48af3c17dcb877f7810229c5794d03cc733f4979d",
+  "BSP_CM4.hex_sha256": "c169b254d6007664e6645e92ef1de95ce3dd1a308cd5796edb94651e3715ab29",
+  "identical_to_main_e3033d5": true
+ },
+ "toolchain": {
+  "arm_gcc": "GNU Tools for STM32 14.3.rel1 (arm-none-eabi-gcc 14.3.1), STM32CubeIDE 2.2.0",
+  "optimisation": "-O0 -g3 (Debug configuration)",
+  "cpu": "Cortex-M7 at 400 MHz, FPU fpv5-d16, hard float"
+ }
+}

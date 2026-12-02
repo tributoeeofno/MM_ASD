@@ -1,0 +1,769 @@
+{
+ "meta": {
+  "port": "COM3",
+  "baud": 921600,
+  "numpy": "2.5.4",
+  "python": "3.13.15",
+  "date": "2026-12-02 23:10:40",
+  "tolerance": 0.0001,
+  "rel_floor_db": -60.0
+ },
+ "results": [
+  {
+   "case": "0: silence",
+   "frames": 32,
+   "mag_max_abs": 0.0,
+   "mag_norm_err": 0.0,
+   "mag_bin_rel_err": 0.0,
+   "mag_bins_checked": 0,
+   "power_max_abs": 0.0,
+   "power_norm_err": 0.0,
+   "power_bin_rel_err": 0.0,
+   "power_bins_checked": 0,
+   "silent_reference": true,
+   "pass": true,
+   "finite": true,
+   "stream_frames_expected": 32,
+   "stream_frames_received": 32,
+   "stream_missing": 0,
+   "stream_codes_equal_to_board_float": 16416,
+   "stream_codes_within_1_of_numpy": 16416,
+   "stream_codes_total": 16416,
+   "meta": {
+    "mode": 1,
+    "case": 0,
+    "frames": 32,
+    "pcm_samples": 16896,
+    "dropped_ms": 0,
+    "queue_peak": 128,
+    "sysclk_hz": 400000000,
+    "stream_on": 1,
+    "hop": 512,
+    "queue_size": 4096
+   },
+   "checks": [
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "board PCM equals the generated signal",
+     "expected": "0 samples differ",
+     "measured": "0 differ",
+     "pass": true
+    },
+    {
+     "check": "audio dropped during the run",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    },
+    {
+     "check": "all bins zero",
+     "expected": "0",
+     "measured": "max 0",
+     "pass": true
+    },
+    {
+     "check": "dB stream frames received",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "dB stream codes = quantised board spectrum",
+     "expected": "all",
+     "measured": "16416/16416",
+     "pass": true
+    },
+    {
+     "check": "dB stream codes within 1 code (0.5 dB) of quantised NumPy",
+     "expected": "all",
+     "measured": "16416/16416",
+     "pass": true
+    }
+   ],
+   "overall_pass": true
+  },
+  {
+   "case": "1: DC 8000",
+   "frames": 32,
+   "mag_max_abs": 0.12223354605728831,
+   "mag_norm_err": 2.987134556629724e-08,
+   "mag_bin_rel_err": 1.1805762011526841e-08,
+   "mag_bins_checked": 64,
+   "power_max_abs": 271360.0,
+   "power_norm_err": 1.6205953203399045e-08,
+   "power_bin_rel_err": 1.6205953203399045e-08,
+   "power_bins_checked": 64,
+   "silent_reference": false,
+   "pass": true,
+   "finite": true,
+   "stream_frames_expected": 32,
+   "stream_frames_received": 32,
+   "stream_missing": 0,
+   "stream_codes_equal_to_board_float": 16416,
+   "stream_codes_within_1_of_numpy": 16416,
+   "stream_codes_total": 16416,
+   "meta": {
+    "mode": 1,
+    "case": 1,
+    "frames": 32,
+    "pcm_samples": 16896,
+    "dropped_ms": 0,
+    "queue_peak": 128,
+    "sysclk_hz": 400000000,
+    "stream_on": 1,
+    "hop": 512,
+    "queue_size": 4096
+   },
+   "checks": [
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "board PCM equals the generated signal",
+     "expected": "0 samples differ",
+     "measured": "0 differ",
+     "pass": true
+    },
+    {
+     "check": "audio dropped during the run",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    },
+    {
+     "check": "DC bin magnitude",
+     "expected": "A*(N-1)/2 = 4092000 (+-0.1%)",
+     "measured": "4092000",
+     "pass": true
+    },
+    {
+     "check": "bin 1 relative to DC",
+     "expected": "-6.02 dB (+-0.1 dB)",
+     "measured": "-6.008 dB",
+     "pass": true
+    },
+    {
+     "check": "peak bin",
+     "expected": "0",
+     "measured": "0",
+     "pass": true
+    },
+    {
+     "check": "dB stream frames received",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "dB stream codes = quantised board spectrum",
+     "expected": "all",
+     "measured": "16416/16416",
+     "pass": true
+    },
+    {
+     "check": "dB stream codes within 1 code (0.5 dB) of quantised NumPy",
+     "expected": "all",
+     "measured": "16416/16416",
+     "pass": true
+    }
+   ],
+   "overall_pass": true
+  },
+  {
+   "case": "2: sine 1000 Hz (bin 64), A=12000",
+   "frames": 32,
+   "mag_max_abs": 0.1924213427118957,
+   "mag_norm_err": 6.269803349002496e-08,
+   "mag_bin_rel_err": 1.2062908124923835e-07,
+   "mag_bins_checked": 96,
+   "power_max_abs": 1150097.78125,
+   "power_norm_err": 1.2210575209947136e-07,
+   "power_bin_rel_err": 2.1020451328870568e-07,
+   "power_bins_checked": 96,
+   "silent_reference": false,
+   "pass": true,
+   "finite": true,
+   "stream_frames_expected": 32,
+   "stream_frames_received": 32,
+   "stream_missing": 0,
+   "stream_codes_equal_to_board_float": 16416,
+   "stream_codes_within_1_of_numpy": 16416,
+   "stream_codes_total": 16416,
+   "meta": {
+    "mode": 1,
+    "case": 2,
+    "frames": 32,
+    "pcm_samples": 16896,
+    "dropped_ms": 0,
+    "queue_peak": 128,
+    "sysclk_hz": 400000000,
+    "stream_on": 1,
+    "hop": 512,
+    "queue_size": 4096
+   },
+   "checks": [
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "board PCM equals the generated signal",
+     "expected": "0 samples differ",
+     "measured": "0 differ",
+     "pass": true
+    },
+    {
+     "check": "audio dropped during the run",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    },
+    {
+     "check": "peak bin",
+     "expected": "64 (1000.0 Hz)",
+     "measured": "64 (1000.0 Hz)",
+     "pass": true
+    },
+    {
+     "check": "tone: magnitude at bin 64",
+     "expected": "A*(N-1)/4 = 3069000 (+-0.1%)",
+     "measured": "3069017 (+0.0006%)",
+     "pass": true
+    },
+    {
+     "check": "tone: leakage bin 63",
+     "expected": "-6.02 dB (+-0.1 dB)",
+     "measured": "-6.008 dB",
+     "pass": true
+    },
+    {
+     "check": "tone: leakage bin 65",
+     "expected": "-6.02 dB (+-0.1 dB)",
+     "measured": "-6.008 dB",
+     "pass": true
+    },
+    {
+     "check": "tone: bins >= 3 away",
+     "expected": "below -60 dB",
+     "measured": "-78.2 dB",
+     "pass": true
+    },
+    {
+     "check": "dB stream frames received",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "dB stream codes = quantised board spectrum",
+     "expected": "all",
+     "measured": "16416/16416",
+     "pass": true
+    },
+    {
+     "check": "dB stream codes within 1 code (0.5 dB) of quantised NumPy",
+     "expected": "all",
+     "measured": "16416/16416",
+     "pass": true
+    }
+   ],
+   "overall_pass": true
+  },
+  {
+   "case": "3: sine 1007.8125 Hz (bin 64.5), A=12000",
+   "frames": 32,
+   "mag_max_abs": 0.40001984126865864,
+   "mag_norm_err": 1.535054053416514e-07,
+   "mag_bin_rel_err": 1.3577119076694869e-05,
+   "mag_bins_checked": 448,
+   "power_max_abs": 1972902.1689453125,
+   "power_norm_err": 2.90529227570546e-07,
+   "power_bin_rel_err": 2.7179447659695285e-05,
+   "power_bins_checked": 448,
+   "silent_reference": false,
+   "pass": true,
+   "finite": true,
+   "stream_frames_expected": 32,
+   "stream_frames_received": 32,
+   "stream_missing": 0,
+   "stream_codes_equal_to_board_float": 16416,
+   "stream_codes_within_1_of_numpy": 16416,
+   "stream_codes_total": 16416,
+   "meta": {
+    "mode": 1,
+    "case": 3,
+    "frames": 32,
+    "pcm_samples": 16896,
+    "dropped_ms": 0,
+    "queue_peak": 128,
+    "sysclk_hz": 400000000,
+    "stream_on": 1,
+    "hop": 512,
+    "queue_size": 4096
+   },
+   "checks": [
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "board PCM equals the generated signal",
+     "expected": "0 samples differ",
+     "measured": "0 differ",
+     "pass": true
+    },
+    {
+     "check": "audio dropped during the run",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    },
+    {
+     "check": "two largest bins",
+     "expected": "64 and 65",
+     "measured": "[64, 65]",
+     "pass": true
+    },
+    {
+     "check": "bin 65 vs bin 64",
+     "expected": "0 dB (+-0.05 dB)",
+     "measured": "0.000 dB",
+     "pass": true
+    },
+    {
+     "check": "scalloping loss vs on-bin tone",
+     "expected": "-1.42 dB (+-0.05 dB)",
+     "measured": "-1.421 dB",
+     "pass": true
+    },
+    {
+     "check": "dB stream frames received",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "dB stream codes = quantised board spectrum",
+     "expected": "all",
+     "measured": "16416/16416",
+     "pass": true
+    },
+    {
+     "check": "dB stream codes within 1 code (0.5 dB) of quantised NumPy",
+     "expected": "all",
+     "measured": "16416/16416",
+     "pass": true
+    }
+   ],
+   "overall_pass": true
+  },
+  {
+   "case": "4: two tones 500 Hz A=8000 + 3000 Hz A=6000",
+   "frames": 32,
+   "mag_max_abs": 0.1506958983372897,
+   "mag_norm_err": 7.365295886995139e-08,
+   "mag_bin_rel_err": 7.365295886995139e-08,
+   "mag_bins_checked": 192,
+   "power_max_abs": 621144.6127929688,
+   "power_norm_err": 1.4837825400497717e-07,
+   "power_bin_rel_err": 1.4837825400497717e-07,
+   "power_bins_checked": 192,
+   "silent_reference": false,
+   "pass": true,
+   "finite": true,
+   "stream_frames_expected": 32,
+   "stream_frames_received": 32,
+   "stream_missing": 0,
+   "stream_codes_equal_to_board_float": 16416,
+   "stream_codes_within_1_of_numpy": 16416,
+   "stream_codes_total": 16416,
+   "meta": {
+    "mode": 1,
+    "case": 4,
+    "frames": 32,
+    "pcm_samples": 16896,
+    "dropped_ms": 0,
+    "queue_peak": 128,
+    "sysclk_hz": 400000000,
+    "stream_on": 1,
+    "hop": 512,
+    "queue_size": 4096
+   },
+   "checks": [
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "board PCM equals the generated signal",
+     "expected": "0 samples differ",
+     "measured": "0 differ",
+     "pass": true
+    },
+    {
+     "check": "audio dropped during the run",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    },
+    {
+     "check": "two largest bins",
+     "expected": "32 (500 Hz) and 192 (3000 Hz)",
+     "measured": "[32, 192]",
+     "pass": true
+    },
+    {
+     "check": "500 Hz tone: magnitude at bin 32",
+     "expected": "A*(N-1)/4 = 2046000 (+-0.1%)",
+     "measured": "2046026 (+0.0013%)",
+     "pass": true
+    },
+    {
+     "check": "500 Hz tone: leakage bin 31",
+     "expected": "-6.02 dB (+-0.1 dB)",
+     "measured": "-6.008 dB",
+     "pass": true
+    },
+    {
+     "check": "500 Hz tone: leakage bin 33",
+     "expected": "-6.02 dB (+-0.1 dB)",
+     "measured": "-6.008 dB",
+     "pass": true
+    },
+    {
+     "check": "500 Hz tone: bins >= 3 away",
+     "expected": "below -60 dB",
+     "measured": "-78.3 dB",
+     "pass": true
+    },
+    {
+     "check": "3000 Hz tone: magnitude at bin 192",
+     "expected": "A*(N-1)/4 = 1534500 (+-0.1%)",
+     "measured": "1534544 (+0.0028%)",
+     "pass": true
+    },
+    {
+     "check": "3000 Hz tone: leakage bin 191",
+     "expected": "-6.02 dB (+-0.1 dB)",
+     "measured": "-6.008 dB",
+     "pass": true
+    },
+    {
+     "check": "3000 Hz tone: leakage bin 193",
+     "expected": "-6.02 dB (+-0.1 dB)",
+     "measured": "-6.008 dB",
+     "pass": true
+    },
+    {
+     "check": "3000 Hz tone: bins >= 3 away",
+     "expected": "below -60 dB",
+     "measured": "-75.8 dB",
+     "pass": true
+    },
+    {
+     "check": "dB stream frames received",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "dB stream codes = quantised board spectrum",
+     "expected": "all",
+     "measured": "16416/16416",
+     "pass": true
+    },
+    {
+     "check": "dB stream codes within 1 code (0.5 dB) of quantised NumPy",
+     "expected": "all",
+     "measured": "16416/16416",
+     "pass": true
+    }
+   ],
+   "overall_pass": true
+  },
+  {
+   "case": "5: white noise, uniform +-8000",
+   "frames": 32,
+   "mag_max_abs": 0.051002696534851566,
+   "mag_norm_err": 2.39748751907418e-07,
+   "mag_bin_rel_err": 2.230080548909643e-05,
+   "mag_bins_checked": 16416,
+   "power_max_abs": 18968.331161499023,
+   "power_norm_err": 3.7511797656264016e-07,
+   "power_bin_rel_err": 4.452854298424198e-05,
+   "power_bins_checked": 16416,
+   "silent_reference": false,
+   "pass": true,
+   "finite": true,
+   "stream_frames_expected": 32,
+   "stream_frames_received": 32,
+   "stream_missing": 0,
+   "stream_codes_equal_to_board_float": 16416,
+   "stream_codes_within_1_of_numpy": 16416,
+   "stream_codes_total": 16416,
+   "meta": {
+    "mode": 1,
+    "case": 5,
+    "frames": 32,
+    "pcm_samples": 16896,
+    "dropped_ms": 0,
+    "queue_peak": 128,
+    "sysclk_hz": 400000000,
+    "stream_on": 1,
+    "hop": 512,
+    "queue_size": 4096
+   },
+   "checks": [
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "board PCM equals the generated signal",
+     "expected": "0 samples differ",
+     "measured": "0 differ",
+     "pass": true
+    },
+    {
+     "check": "audio dropped during the run",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    },
+    {
+     "check": "mean power per bin",
+     "expected": "var(x)*sum(w^2) = 8.141e+09 (+-5%)",
+     "measured": "8.119e+09 (-0.27%)",
+     "pass": true
+    },
+    {
+     "check": "spectrum flat (no tonal peak)",
+     "expected": "max/mean < 15 dB",
+     "measured": "10.7 dB",
+     "pass": true
+    },
+    {
+     "check": "dB stream frames received",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "dB stream codes = quantised board spectrum",
+     "expected": "all",
+     "measured": "16416/16416",
+     "pass": true
+    },
+    {
+     "check": "dB stream codes within 1 code (0.5 dB) of quantised NumPy",
+     "expected": "all",
+     "measured": "16416/16416",
+     "pass": true
+    }
+   ],
+   "overall_pass": true
+  },
+  {
+   "case": "6: full-scale sine 1000 Hz, A=32767",
+   "frames": 32,
+   "mag_max_abs": 1.0761768519878387,
+   "mag_norm_err": 1.2841914589111612e-07,
+   "mag_bin_rel_err": 1.2841914589111612e-07,
+   "mag_bins_checked": 96,
+   "power_max_abs": 17613524.9921875,
+   "power_norm_err": 2.508063578350222e-07,
+   "power_bin_rel_err": 2.508063578350222e-07,
+   "power_bins_checked": 96,
+   "silent_reference": false,
+   "pass": true,
+   "finite": true,
+   "stream_frames_expected": 32,
+   "stream_frames_received": 32,
+   "stream_missing": 0,
+   "stream_codes_equal_to_board_float": 16416,
+   "stream_codes_within_1_of_numpy": 16416,
+   "stream_codes_total": 16416,
+   "meta": {
+    "mode": 1,
+    "case": 6,
+    "frames": 32,
+    "pcm_samples": 16896,
+    "dropped_ms": 0,
+    "queue_peak": 128,
+    "sysclk_hz": 400000000,
+    "stream_on": 1,
+    "hop": 512,
+    "queue_size": 4096
+   },
+   "checks": [
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "board PCM equals the generated signal",
+     "expected": "0 samples differ",
+     "measured": "0 differ",
+     "pass": true
+    },
+    {
+     "check": "audio dropped during the run",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    },
+    {
+     "check": "peak bin",
+     "expected": "64 (1000.0 Hz)",
+     "measured": "64 (1000.0 Hz)",
+     "pass": true
+    },
+    {
+     "check": "tone: magnitude at bin 64",
+     "expected": "A*(N-1)/4 = 8380160 (+-0.1%)",
+     "measured": "8380189 (+0.0003%)",
+     "pass": true
+    },
+    {
+     "check": "tone: leakage bin 63",
+     "expected": "-6.02 dB (+-0.1 dB)",
+     "measured": "-6.008 dB",
+     "pass": true
+    },
+    {
+     "check": "tone: leakage bin 65",
+     "expected": "-6.02 dB (+-0.1 dB)",
+     "measured": "-6.008 dB",
+     "pass": true
+    },
+    {
+     "check": "tone: bins >= 3 away",
+     "expected": "below -60 dB",
+     "measured": "-78.2 dB",
+     "pass": true
+    },
+    {
+     "check": "no overflow (all finite, peak < 2^24)",
+     "expected": "finite",
+     "measured": "max 8380189",
+     "pass": true
+    },
+    {
+     "check": "dB stream frames received",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "dB stream codes = quantised board spectrum",
+     "expected": "all",
+     "measured": "16416/16416",
+     "pass": true
+    },
+    {
+     "check": "dB stream codes within 1 code (0.5 dB) of quantised NumPy",
+     "expected": "all",
+     "measured": "16416/16416",
+     "pass": true
+    }
+   ],
+   "overall_pass": true
+  },
+  {
+   "case": "7: linear chirp 100 Hz -> 7900 Hz, A=10000",
+   "frames": 32,
+   "mag_max_abs": 0.14633057243190706,
+   "mag_norm_err": 1.575267884051591e-07,
+   "mag_bin_rel_err": 4.6276543213102574e-05,
+   "mag_bins_checked": 1433,
+   "power_max_abs": 274067.470703125,
+   "power_norm_err": 3.1860477429846806e-07,
+   "power_bin_rel_err": 9.264295319398183e-05,
+   "power_bins_checked": 1433,
+   "silent_reference": false,
+   "pass": true,
+   "finite": true,
+   "stream_frames_expected": 32,
+   "stream_frames_received": 32,
+   "stream_missing": 0,
+   "stream_codes_equal_to_board_float": 16416,
+   "stream_codes_within_1_of_numpy": 16416,
+   "stream_codes_total": 16416,
+   "meta": {
+    "mode": 1,
+    "case": 7,
+    "frames": 32,
+    "pcm_samples": 16896,
+    "dropped_ms": 0,
+    "queue_peak": 128,
+    "sysclk_hz": 400000000,
+    "stream_on": 1,
+    "hop": 512,
+    "queue_size": 4096
+   },
+   "checks": [
+    {
+     "check": "frames produced",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "board PCM equals the generated signal",
+     "expected": "0 samples differ",
+     "measured": "0 differ",
+     "pass": true
+    },
+    {
+     "check": "audio dropped during the run",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    },
+    {
+     "check": "peak tracks the sweep (frame centre)",
+     "expected": "within 1 bin in every frame",
+     "measured": "worst 0.47 bins, 0 frames off",
+     "pass": true
+    },
+    {
+     "check": "dB stream frames received",
+     "expected": "32",
+     "measured": "32",
+     "pass": true
+    },
+    {
+     "check": "dB stream codes = quantised board spectrum",
+     "expected": "all",
+     "measured": "16416/16416",
+     "pass": true
+    },
+    {
+     "check": "dB stream codes within 1 code (0.5 dB) of quantised NumPy",
+     "expected": "all",
+     "measured": "16416/16416",
+     "pass": true
+    }
+   ],
+   "overall_pass": true
+  }
+ ]
+}

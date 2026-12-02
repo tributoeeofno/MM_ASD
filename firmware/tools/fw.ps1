@@ -18,6 +18,7 @@
   .\firmware\tools\fw.ps1 monitor      # print the board's printf output; Ctrl+C to stop
   .\firmware\tools\fw.ps1 monitor -Port COM5
   .\firmware\tools\fw.ps1 capture      # save one PCM dump from the board and analyse it
+  .\firmware\tools\fw.ps1 all -TestMode   # STFT validation firmware (STFT_TEST_MODE=1)
 #>
 param(
   [Parameter(Position = 0, Mandatory = $true)]
@@ -25,7 +26,11 @@ param(
   [string]$Action,
 
   [string]$Port = '',
-  [int]$Baud = 921600
+  [int]$Baud = 921600,
+
+  # Build the STFT validation firmware: adds tools\stft_test_mode to the compiler's
+  # include path (CPATH), which defines STFT_TEST_MODE 1 in audio_record.c.
+  [switch]$TestMode
 )
 
 $ErrorActionPreference = 'Stop'
@@ -57,8 +62,30 @@ function Get-Programmer {
   return (Join-Path (Find-ToolDir 'com.st.stm32cube.ide.mcu.externaltools.cubeprogrammer.win32_*') 'STM32_Programmer_CLI.exe')
 }
 
+function Set-BuildMode {
+  # make cannot see a change of CPATH, so recompile the file that reads the flag
+  # whenever the mode differs from the last build (recorded in Debug\.build_mode).
+  $mode = if ($TestMode) { 'test' } else { 'normal' }
+  $debug = Join-Path $IdeProjects 'CM7\Debug'
+  $stamp = Join-Path $debug '.build_mode'
+  $last = if (Test-Path $stamp) { (Get-Content $stamp -Raw).Trim() } else { '' }
+  if ($last -ne $mode) {
+    Remove-Item (Join-Path $debug 'Example\User\CM7\audio_record.o') -ErrorAction SilentlyContinue
+  }
+  # 'unknown' until this build succeeds, so a failed build forces a recompile next time.
+  if (Test-Path $debug) { Set-Content -Path $stamp -Value 'unknown' -Encoding ascii }
+  if ($TestMode) {
+    $env:CPATH = Join-Path $PSScriptRoot 'stft_test_mode'
+    Write-Host '==> STFT_TEST_MODE build (validation firmware, not for normal use)' -ForegroundColor Yellow
+  } else {
+    Remove-Item Env:\CPATH -ErrorAction SilentlyContinue
+  }
+  return $stamp, $mode
+}
+
 function Invoke-Build {
   Use-Toolchain
+  $stamp, $mode = Set-BuildMode
   foreach ($core in $Cores) {
     $debug = Join-Path $IdeProjects "$core\Debug"
     if (-not (Test-Path (Join-Path $debug 'makefile'))) {
@@ -72,6 +99,7 @@ function Invoke-Build {
     & arm-none-eabi-objcopy -O ihex -R .RAM_D3 (Join-Path $debug "BSP_$core.elf") (Join-Path $debug "BSP_$core.hex")
     if ($LASTEXITCODE -ne 0) { throw "objcopy failed for $core" }
   }
+  Set-Content -Path $stamp -Value $mode -Encoding ascii
   & arm-none-eabi-size (Join-Path $IdeProjects 'CM7\Debug\BSP_CM7.elf') (Join-Path $IdeProjects 'CM4\Debug\BSP_CM4.elf')
 }
 

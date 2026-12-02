@@ -1,0 +1,98 @@
+{
+ "meta": {
+  "port": "COM3",
+  "baud": 921600,
+  "numpy": "2.5.4",
+  "python": "3.13.15",
+  "date": "2026-12-02 23:12:34",
+  "tolerance": 0.0001,
+  "rel_floor_db": -60.0
+ },
+ "results": [
+  {
+   "frames": 2048,
+   "duration_s": 65.536,
+   "wall_clock_s": 65.98041939735413,
+   "sysclk_hz": 400000000,
+   "stft_us": {
+    "mean": 2323.5947424316405,
+    "min": 2320.3525,
+    "p50": 2323.5725,
+    "p99": 2326.058825,
+    "max": 2326.84,
+    "std": 1.053368725942763
+   },
+   "send_us": {
+    "mean": 6009.516892089843,
+    "min": 6008.99,
+    "p50": 6009.51,
+    "p99": 6009.94795,
+    "max": 6011.715,
+    "std": 0.19287142428212903
+   },
+   "stft_plus_send_us": {
+    "mean": 8333.111634521483,
+    "min": 8329.8575,
+    "p50": 8333.064999999999,
+    "p99": 8335.636325000001,
+    "max": 8336.385,
+    "std": 1.070942047332521
+   },
+   "hop_budget_us": 32000.0,
+   "worst_load_percent": 26.051203125,
+   "mean_load_percent": 26.040973857879635,
+   "dropped_ms": 0,
+   "queue_peak_samples": 144,
+   "queue_size_samples": 4096,
+   "stream_frames_received": 2048,
+   "stream_missing": 0,
+   "stream_rate_hz": 31.252656931122228,
+   "bad_checksums": 0,
+   "checks": [
+    {
+     "check": "frames timed",
+     "expected": ">= 1000",
+     "measured": "2048",
+     "pass": true
+    },
+    {
+     "check": "run length",
+     "expected": ">= 60 s",
+     "measured": "65.5 s",
+     "pass": true
+    },
+    {
+     "check": "worst STFT call",
+     "expected": "< 32000 us (hop)",
+     "measured": "2327 us",
+     "pass": "True"
+    },
+    {
+     "check": "worst STFT + send per hop",
+     "expected": "< 32000 us",
+     "measured": "8336 us",
+     "pass": "True"
+    },
+    {
+     "check": "audio dropped",
+     "expected": "0 ms",
+     "measured": "0 ms",
+     "pass": true
+    },
+    {
+     "check": "stream frames missing at the PC",
+     "expected": "0",
+     "measured": "0",
+     "pass": true
+    },
+    {
+     "check": "stream frames with bad checksum",
+     "expected": "0",
+     "measured": "0",
+     "pass": true
+    }
+   ],
+   "overall_pass": true
+  }
+ ]
+}
