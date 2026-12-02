@@ -59,6 +59,7 @@ static void SystemClock_Config(void);
 static void Display_DemoDescription(void);
 static void MPU_Config(void);
 static void CPU_CACHE_Enable(void);
+static void Log_Init(void);
 
 BSP_DemoTypedef  BSP_examples[]=
 {
@@ -111,6 +112,9 @@ int main(void)
   /* Configure the system clock to 400 MHz */
   SystemClock_Config();
 
+  /* printf() logging over USART1 -> ST-LINK virtual COM port (115200 8N1) */
+  Log_Init();
+
 
   /* When system initialization is finished, Cortex-M7 could wakeup (when needed) the Cortex-M4  by means of
      HSEM notification or by any D2 wakeup source (SEV,EXTI..)   */
@@ -128,6 +132,7 @@ int main(void)
   UTIL_LCD_SetFuncDriver(&LCD_Driver);
   UTIL_LCD_SetFont(&UTIL_LCD_DEFAULT_FONT);
   Display_DemoDescription();
+  printf("[main] waiting for Wakeup button\r\n");
   /* Wait For User inputs */
   while (1)
   {
@@ -135,7 +140,9 @@ int main(void)
     {
       HAL_Delay(400);
       ButtonState = 0;
+      printf("[main] starting demo: %s\r\n", (const char *)BSP_examples[DemoIndex].DemoName);
       BSP_examples[DemoIndex++].DemoFunc();
+      printf("[main] demo returned\r\n");
 
       HAL_Delay(100);
 
@@ -148,6 +155,36 @@ int main(void)
     }
   }
 
+}
+
+/**
+  * @brief  Initialise USART1 (PA9 TX / PA10 RX) as the printf() log port.
+  *         USART1 is wired to the ST-LINK virtual COM port, so the output
+  *         appears on the host as "STLINK-V3" COMx at 115200 8N1.
+  *         printf() -> _write() (syscalls.c) -> __io_putchar() (BSP, blocking).
+  *         Call only from thread context, never from an ISR or DMA callback.
+  * @param  None
+  * @retval None
+  */
+static void Log_Init(void)
+{
+  COM_InitTypeDef com_init;
+
+  com_init.BaudRate   = 115200U;
+  com_init.WordLength = COM_WORDLENGTH_8B;
+  com_init.StopBits   = COM_STOPBITS_1;
+  com_init.Parity     = COM_PARITY_NONE;
+  com_init.HwFlowCtl  = COM_HWCONTROL_NONE;
+
+  if (BSP_COM_Init(COM1, &com_init) != BSP_ERROR_NONE)
+  {
+    return; /* no log port: printf() output is silently dropped */
+  }
+  (void)BSP_COM_SelectLogPort(COM1);
+
+  printf("\r\n=== MM_ASD firmware (CM7) built %s %s ===\r\n", __DATE__, __TIME__);
+  printf("SYSCLK %lu Hz, HCLK %lu Hz\r\n",
+         (unsigned long)HAL_RCC_GetSysClockFreq(), (unsigned long)HAL_RCC_GetHCLKFreq());
 }
 
 /**
