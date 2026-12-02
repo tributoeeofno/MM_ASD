@@ -112,7 +112,7 @@ int main(void)
   /* Configure the system clock to 400 MHz */
   SystemClock_Config();
 
-  /* printf() logging over USART1 -> ST-LINK virtual COM port (115200 8N1) */
+  /* printf() logging over USART1 -> ST-LINK virtual COM port (LOG_BAUDRATE 8N1) */
   Log_Init();
 
 
@@ -132,10 +132,14 @@ int main(void)
   UTIL_LCD_SetFuncDriver(&LCD_Driver);
   UTIL_LCD_SetFont(&UTIL_LCD_DEFAULT_FONT);
   Display_DemoDescription();
-  printf("[main] waiting for Wakeup button\r\n");
+  printf("[main] waiting for Wakeup button (or 'S' on the serial port)\r\n");
   /* Wait For User inputs */
   while (1)
   {
+    if (Log_GetChar() == 'S')
+    {
+      ButtonState = 1; /* lets the PC start the demo without touching the board */
+    }
     if(ButtonState == 1)
     {
       HAL_Delay(400);
@@ -160,7 +164,7 @@ int main(void)
 /**
   * @brief  Initialise USART1 (PA9 TX / PA10 RX) as the printf() log port.
   *         USART1 is wired to the ST-LINK virtual COM port, so the output
-  *         appears on the host as "STLINK-V3" COMx at 115200 8N1.
+  *         appears on the host as "STLink Virtual COM Port" at LOG_BAUDRATE 8N1.
   *         printf() -> _write() (syscalls.c) -> __io_putchar() (BSP, blocking).
   *         Call only from thread context, never from an ISR or DMA callback.
   * @param  None
@@ -170,7 +174,7 @@ static void Log_Init(void)
 {
   COM_InitTypeDef com_init;
 
-  com_init.BaudRate   = 115200U;
+  com_init.BaudRate   = LOG_BAUDRATE;
   com_init.WordLength = COM_WORDLENGTH_8B;
   com_init.StopBits   = COM_STOPBITS_1;
   com_init.Parity     = COM_PARITY_NONE;
@@ -181,10 +185,41 @@ static void Log_Init(void)
     return; /* no log port: printf() output is silently dropped */
   }
   (void)BSP_COM_SelectLogPort(COM1);
+  /* 8-byte RX FIFO: PC commands are polled from the main loop, which can be busy for
+   * several ms (STFT, sending a frame); without the FIFO a second byte overruns the first. */
+  (void)HAL_UARTEx_EnableFifoMode(&hcom_uart[COM1]);
 
   printf("\r\n=== MM_ASD firmware (CM7) built %s %s ===\r\n", __DATE__, __TIME__);
   printf("SYSCLK %lu Hz, HCLK %lu Hz\r\n",
          (unsigned long)HAL_RCC_GetSysClockFreq(), (unsigned long)HAL_RCC_GetHCLKFreq());
+}
+
+/**
+  * @brief  Non-blocking read of one byte from the log port (PC -> board commands).
+  * @retval The byte, or -1 if none is waiting. Thread context only.
+  */
+int Log_GetChar(void)
+{
+  UART_HandleTypeDef *huart = &hcom_uart[COM1];
+
+  if (__HAL_UART_GET_FLAG(huart, UART_FLAG_ORE))
+  {
+    __HAL_UART_CLEAR_OREFLAG(huart); /* an overrun blocks reception until cleared */
+  }
+  if (__HAL_UART_GET_FLAG(huart, UART_FLAG_RXNE))
+  {
+    return (int)(huart->Instance->RDR & 0xFFU);
+  }
+  return -1;
+}
+
+/**
+  * @brief  Blocking write of raw bytes to the log port (binary frames, no printf).
+  *         Thread context only.
+  */
+void Log_Write(const uint8_t *data, uint32_t len)
+{
+  (void)HAL_UART_Transmit(&hcom_uart[COM1], (uint8_t *)data, (uint16_t)len, COM_POLL_TIMEOUT);
 }
 
 /**

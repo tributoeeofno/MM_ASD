@@ -1,6 +1,6 @@
 # STFT module in the BSP project
 
-This CM7 BSP project is based on STM32CubeH7 V1.13.0. The active BSP demo is AudioRecord_demo in CM7/Src/main.c. Its PDM acquisition, cache maintenance, PDM-to-PCM conversion and DMA callbacks remain unchanged. The STFT module is included in the CM7 project but is not yet called by the microphone pipeline.
+This CM7 BSP project is based on STM32CubeH7 V1.13.0. The active BSP demo is AudioRecord_demo in CM7/Src/main.c. Its PDM acquisition, cache maintenance and PDM-to-PCM conversion are unchanged. Since 2026-12-02 the DMA callbacks also copy channel 0 of each 1 ms block into a PCM queue (PcmBlock_Ready in audio_record.c). The foreground loop feeds the queue to STFT_PushMono and streams each spectrum to the PC; see the Live spectrogram section of firmware/README.md. Measured on the board: signed int16 PCM, both channels identical (mono).
 
 ## PCM source facts for a later phase
 

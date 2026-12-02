@@ -130,6 +130,11 @@ void AnalogAudioRecord_demo(void);
 uint8_t AUDIO_Process(void);
 void QSPI_demo (void);
 uint8_t CheckForUserInput(void);
+
+/* Log/command port: USART1 -> ST-LINK virtual COM port, 8N1 */
+#define LOG_BAUDRATE  921600U
+int  Log_GetChar(void);
+void Log_Write(const uint8_t *data, uint32_t len);
 uint8_t TouchScreen_GetTouchPosition(void);
 void Touchscreen_DrawBackground_Circles(uint8_t state);
 #endif /* __MAIN_H */

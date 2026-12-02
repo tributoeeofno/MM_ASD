@@ -45,6 +45,14 @@
       "problemMatcher": []
     },
     {
+      "label": "Firmware: Live spectrogram (STFT)",
+      "type": "process",
+      "command": "${workspaceFolder}/.venv/Scripts/python.exe",
+      "args": ["${workspaceFolder}/firmware/tools/spectro_view.py"],
+      "presentation": { "reveal": "always", "focus": false },
+      "problemMatcher": []
+    },
+    {
       "label": "Firmware: Capture PCM (1 s) and analyse",
       "type": "process",
       "command": "powershell.exe",

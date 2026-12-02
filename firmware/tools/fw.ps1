@@ -25,7 +25,7 @@ param(
   [string]$Action,
 
   [string]$Port = '',
-  [int]$Baud = 115200
+  [int]$Baud = 921600
 )
 
 $ErrorActionPreference = 'Stop'
@@ -118,18 +118,30 @@ function Invoke-Capture {
   $sp.ReadTimeout = 500
   $sp.NewLine = "`n"
   $sp.Open()
-  Write-Host "==> $Port @ $Baud. Press joystick SEL on the board (or RESET, then the Wakeup button)," -ForegroundColor Cyan
-  Write-Host '    then make a sound near ONE microphone for the next second. Ctrl+C to give up.' -ForegroundColor Cyan
+  $sp.DiscardInBuffer()   # drop log lines buffered while the port was closed
+  Write-Host "==> $Port @ $Baud. Asking the board for a capture (joystick SEL also works)." -ForegroundColor Cyan
+  Write-Host '    When "[pcm] capturing" appears, make a sound near ONE microphone for 1 s. Ctrl+C to give up.' -ForegroundColor Cyan
   $lines = New-Object System.Collections.Generic.List[string]
   $inDump = $false
+  $started = $false
+  # 'S' starts the demo if the board is at its start screen; then 'X' makes sure
+  # spectrum streaming is off and 'C' requests the capture (repeated until it starts).
+  $sp.Write('S')
+  $clock = [System.Diagnostics.Stopwatch]::StartNew()
+  $nextCmd = 1500
   try {
     while ($true) {
+      if (-not $started -and $clock.ElapsedMilliseconds -ge $nextCmd) {
+        $sp.Write('X'); Start-Sleep -Milliseconds 100; $sp.Write('C'); $nextCmd += 4000
+      }
       try { $line = $sp.ReadLine().TrimEnd("`r") } catch [System.TimeoutException] { continue }
+      if ($line.StartsWith('[pcm] capturing')) { $started = $true }
       if ($line.StartsWith('PCM_BEGIN')) {
         $lines.Clear(); $inDump = $true
-        Write-Host '    receiving dump (about 12 s)...' -ForegroundColor Cyan
+        Write-Host '    receiving dump...' -ForegroundColor Cyan
       }
-      if ($inDump) { $lines.Add($line) } else { Write-Host $line }
+      if ($inDump) { $lines.Add($line) }
+      elseif ($line -match '^(\[|===|SYSCLK)') { Write-Host $line }   # log lines only, no binary
       if ($inDump -and $line -eq 'PCM_END') { break }
     }
   }

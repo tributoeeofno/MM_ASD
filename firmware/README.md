@@ -27,6 +27,7 @@ firmware/
 │       ├── CM7/      BSP_CM7 project: .project, .cproject, linker script, startup, BSP_CM7.launch
 │       └── CM4/      BSP_CM4 project: same for the Cortex-M4
 ├── tests/            Host-side STFT check (test_stft.py, stft_host.c)
+├── tools/            fw.ps1 (build/flash/monitor/capture), spectro_view.py (live spectrogram), pcm_check.py
 └── HANDOFF.md        Detailed engineering notes: clocks, pins, DMA, design decisions, open issues
 ```
 
@@ -48,7 +49,8 @@ If you open the **repository root** in VS Code, these tasks are available under 
 | Firmware: Build | `make` for CM7 and CM4, then converts both to `.hex` |
 | Firmware: Flash | Programs CM4 + CM7 over ST-LINK, verifies and resets |
 | Firmware: Build + Flash | Both, in that order |
-| Firmware: Serial monitor (ST-LINK COM) | Shows the board's `printf` output (finds the ST-LINK COM port automatically, 115200 8N1) |
+| Firmware: Serial monitor (ST-LINK COM) | Shows the board's `printf` output (finds the ST-LINK COM port automatically, 921600 8N1) |
+| Firmware: Live spectrogram (STFT) | Streams the board's STFT frames to the PC and shows them live (see "Live spectrogram") |
 | Firmware: Capture PCM (1 s) and analyse | Saves one microphone capture from the board and checks its sample format (see "PCM capture") |
 
 The tasks call `firmware/tools/fw.ps1`, which you can also run directly:
@@ -61,15 +63,57 @@ The script finds the newest STM32CubeIDE under `C:\ST`. To use a different insta
 
 ## Serial log output
 
-The CM7 firmware sends `printf` output over USART1 (PA9/PA10), which is wired to the ST-LINK virtual COM port. Windows lists it as "STLink Virtual COM Port (COMx)". Settings: 115200 baud, 8N1, no flow control. At reset the board prints a banner with the build time and clock speeds, followed by `[main] ...` status lines. `printf` blocks while it sends, so never call it from an interrupt or audio DMA callback.
+The CM7 firmware sends `printf` output over USART1 (PA9/PA10), which is wired to the ST-LINK virtual COM port. Windows lists it as "STLink Virtual COM Port (COMx)". Settings: **921600 baud** (`LOG_BAUDRATE` in `CM7/Inc/main.h`), 8N1, no flow control. At reset the board prints a banner with the build time and clock speeds, followed by `[main] ...` status lines. `printf` blocks while it sends, so never call it from an interrupt or audio DMA callback.
+
+The PC can also send single-character commands over the same port. The tools below use them, so you rarely type them yourself:
+
+| Command | At the start screen | While the audio demo runs |
+|---|---|---|
+| `S` | Starts the demo (same as the Wakeup button) | Starts streaming STFT frames |
+| `X` | — | Stops streaming |
+| `C` | — | Takes a 1 s PCM capture (same as joystick SEL) |
+
+While the demo runs, the board prints a `[stft] ...` line about every 2 s. It shows the frame count, STFT time, frame send time, queue peak and any dropped audio.
+
+## Live spectrogram
+
+The CM7 runs the STFT continuously while the audio demo runs. The DMA callbacks copy channel 0 of each 1 ms block into a 4096-sample queue. The main loop feeds the queue to `STFT_PushMono` (1024-point Hann window, hop 512), producing 513 bins (0–8 kHz, 15.625 Hz apart) every 32 ms. When streaming is on, each spectrum goes to the PC as a 527-byte binary frame. Each frame has a sync header and sequence number, one byte per bin (dBFS in 0.5 dB steps), and a checksum. The format is documented above `Spectrum_Send()` in `audio_record.c`.
+
+One-time setup, in the project virtual environment:
+
+```powershell
+.\.venv\Scripts\python -m pip install -r firmware\tools\requirements.txt
+```
+
+Then run *Firmware: Live spectrogram (STFT)*, or:
+
+```powershell
+.\.venv\Scripts\python firmware\tools\spectro_view.py                 # live window; close it to stop
+.\.venv\Scripts\python firmware\tools\spectro_view.py --save run1.npz # also save every frame
+.\.venv\Scripts\python firmware\tools\spectro_view.py --headless 10   # no window: 10 s, then a summary
+```
+
+The viewer starts the demo and the stream itself, so you don't need to press Wakeup. It shows a 10 s scrolling spectrogram and the latest spectrum. The board's log lines appear in the terminal. The title counts missing frames (gaps in the sequence numbers) and frames rejected by the checksum. `--save` writes `dbfs` (frames × 513, dBFS), `seq`, `sample_rate`, `hop` and `fft_size` to an `.npz` file. Other options: `--seconds`, `--floor`/`--ceil` (colour range in dBFS) and `--port`.
+
+0 dBFS is a full-scale sine centred on a bin. Values at or below −127.5 dBFS are clipped to −127.5.
+
+Measured on the board (Debug build, `-O0`, 2026-12-02):
+
+| | |
+|---|---|
+| STFT (window + 1024-point FFT + magnitude) | 2.3 ms per frame |
+| Sending one frame at 921600 baud | 6.0 ms |
+| Busy time per 32 ms hop while streaming | ~26% |
+| Queue peak | 144 of 4096 samples |
+| Spectra received / dropped audio | 31.2 per second; 0 missing, 0 ms dropped |
 
 ## PCM capture
 
-This tool checks the format of the microphone PCM before the STFT is wired in. When the AudioRecord demo starts, it waits 1 s and records 1 s of stereo PCM (16 kHz, 16-bit). The DMA callbacks only copy each 1 ms block into a buffer. The firmware then prints per-channel statistics and dumps the raw words as hex between `PCM_BEGIN` and `PCM_END`. The dump takes about 12 s at 115200 baud, and headphone playback keeps running meanwhile. Press joystick **SEL** to record again.
+This tool checks the raw microphone PCM format. It confirmed signed int16, and showed that both channels are identical. It records 1 s of stereo PCM (16 kHz, 16-bit). The DMA callbacks only copy each 1 ms block into a buffer. The firmware then prints per-channel statistics and dumps the raw words as hex between `PCM_BEGIN` and `PCM_END`. The dump takes about 1.5 s, and headphone playback keeps running meanwhile. The STFT restarts on fresh audio after the dump.
 
-1. Stop the serial monitor, because only one program can have the COM port open.
-2. Run *Firmware: Capture PCM (1 s) and analyse*, or `.\firmware\tools\fw.ps1 capture`.
-3. Press joystick SEL on the board, or press RESET and then the Wakeup button. Then tap or scratch near **one** microphone for the next second.
+1. Stop the serial monitor and the spectrogram viewer, because only one program can have the COM port open.
+2. Run *Firmware: Capture PCM (1 s) and analyse*, or `.\firmware\tools\fw.ps1 capture`. The script starts the demo if needed and requests the capture with the `C` command. Joystick SEL on the board also takes a capture.
+3. When `[pcm] capturing` appears, tap or scratch near **one** microphone for the next second.
 
 The script saves the dump to `firmware/captures/pcm_<time>.txt`, which Git ignores. It then runs `tools/pcm_check.py`, which needs only Python's standard library. The report shows:
 
@@ -122,9 +166,9 @@ python tests\test_stft.py
 
 - Both cores (BSP_CM7 and BSP_CM4) compile and link without warnings.
 - **Runs on the board** (verified 2026-12-02). Both cores were flashed with STM32_Programmer_CLI, the LCD starts, and microphone → headphone playback works in the AudioRecord demo.
-- Serial logging over the ST-LINK virtual COM port (USART1, 115200 8N1) works on the board.
-- The microphone → STFT handoff is **not implemented**. `stft.c` is compiled into CM7, but nothing calls it yet. The FFT must run from the main loop, not inside the 1 ms DMA callback.
-- The PCM sample signedness and channel order coming out of the PDM filter have **not been verified**.
-- The host STFT tests have not been run yet.
+- Serial logging and commands over the ST-LINK virtual COM port (USART1, 921600 8N1) work on the board.
+- PCM format verified on the board: **signed int16**, and both channels are identical (effectively mono). Channel 0 is used.
+- **Microphone → STFT runs in real time on the board.** The DMA callbacks copy into a queue, and the main loop runs the STFT. Frames stream to the PC (`tools/spectro_view.py`) with no loss: STFT 2.3 ms, about 26% busy while streaming.
+- The host STFT tests (`tests/test_stft.py`, comparing `stft.c` against NumPy) have not been run yet.
 
 See `HANDOFF.md` and `Projects/STM32H747I-DISCO/Examples/BSP/CM7/STFT_INTEGRATION.md` for details.
